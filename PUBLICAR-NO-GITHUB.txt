@@ -1,0 +1,9 @@
+PUBLICAÇÃO V-OPS ASSISTANT BETA 0.2.6
+
+Copiar/substituir no repositório frostyvex/v-ops.beta (GitHub):
+- index.html
+- assistant/vops-assistant.user.js
+- assistant/vops-assistant.user.js.txt
+
+Nota: para o arquivo de userscript, a versão continua 0.2.5 e o conteúdo não foi alterado. A alteração desta entrega está na página de instalação e no guia.
+Aguarde o GitHub Pages atualizar e teste a página em Safari iPhone, Edge PC e Firefox Android.

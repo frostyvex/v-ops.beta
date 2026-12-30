@@ -1,0 +1,37 @@
+{
+  "package": "V-OPS Assistant Beta 0.2.6",
+  "userscriptVersion": "0.2.5",
+  "checks": [
+    "inline JavaScript syntax",
+    "GM.* API declarations present",
+    "user.js and txt byte-identical",
+    "relative install path present"
+  ],
+  "files": [
+    {
+      "file": "PUBLICAR-NO-GITHUB.txt",
+      "bytes": 456,
+      "sha256": "2a2251ffdbccefdf9a29711724eabc8ae702a18a74859e916cb3d328953f024b"
+    },
+    {
+      "file": "README-INSTALACAO.txt",
+      "bytes": 3508,
+      "sha256": "a56e0bb9df2de497bd04b4ff9c9b4812cfaca08f3ee60166b0d0a43c5383decd"
+    },
+    {
+      "file": "assistant/vops-assistant.user.js",
+      "bytes": 76480,
+      "sha256": "c3644992c6017fba46e0a19be434768ca0e18451a8e81905bd84791f2b1dbb50"
+    },
+    {
+      "file": "assistant/vops-assistant.user.js.txt",
+      "bytes": 76480,
+      "sha256": "c3644992c6017fba46e0a19be434768ca0e18451a8e81905bd84791f2b1dbb50"
+    },
+    {
+      "file": "index.html",
+      "bytes": 29794,
+      "sha256": "79395ba5413d90f9cc237d8ea05b2786b607bd297917afd06bf9547caa500374"
+    }
+  ]
+}

@@ -1,42 +1,49 @@
-V-OPS Assistant Beta 0.2.5 — Conferência final antes de salvar
-================================================================
+V-OPS Assistant Beta 0.2.6 — Guia de instalação adaptativo
+============================================================
 
-ARQUIVOS PARA SUBSTITUIR NO REPOSITÓRIO v-ops.beta
+ESTRUTURA PARA PUBLICAR NO REPOSITÓRIO v-ops.beta
 1. index.html
 2. assistant/vops-assistant.user.js
 3. assistant/vops-assistant.user.js.txt
 
-NOVIDADE
-Foi adicionado o botão "Conferir formulário antes de salvar" no painel do
-SharePoint. Ele verifica:
-- Os 18 campos obrigatórios definidos para a lista MODEC MV23.
-- Se os controles foram localizados.
-- Se os campos estão vazios ou ainda em opções padrão.
-- Se o SharePoint mantém mensagens de validação/aria-invalid.
-- Se o campo Desembarque diz "Anexado" mas não há imagem detectável em Attachments.
-- Se Voo Transferido? (opcional) está sem seleção, como aviso.
+VERSÕES
+- Página de instalação/diagnóstico: 0.2.6
+- Userscript: 0.2.5 (inalterado; é a versão validada em Edge PC e Firefox Android)
 
-O resultado mostra "pronto para revisar" ou lista os campos que precisam de
-correção. A conferência não salva, não envia e não clica no botão Save.
+NOVIDADES DA PÁGINA 0.2.6
+- Detecta e mostra navegador, tipo de dispositivo, sistema operacional, plataforma e pontos de toque.
+- Gera instruções específicas por ambiente.
+- Em iPhone/iPad com Safari, recomenda Userscripts (gratuito) em vez de Tampermonkey.
+- Explica a configuração inicial da pasta, ativação da extensão e permissão por site.
+- Explica que abrir o arquivo .user.js em uma aba com texto/código é esperado no Safari; a instalação é confirmada pelo menu da extensão Userscripts.
+- Abre o arquivo .user.js em uma nova aba no fluxo Safari, mantendo a página de instruções disponível na aba anterior.
+- O log copiado passa a registrar navegador, dispositivo, sistema operacional, plataforma e pontos de toque.
 
-IMPORTANTE
-A verificação é uma checagem no navegador. O próprio SharePoint continua sendo
-a validação final ao salvar. Mesmo com todos os itens aprovados, revise os dados
-e os anexos antes de clicar manualmente em Save.
+USUÁRIOS DE IPHONE / IPAD (SAFARI)
+1. Instalar Userscripts pela App Store: https://apps.apple.com/br/app/userscripts/id1463298887
+2. Abrir o aplicativo. Se ainda não houver uma pasta definida, tocar em “Set Userscripts Directory” e selecionar uma pasta no app Arquivos. Se a pasta já estiver configurada, prosseguir.
+3. Ativar em Ajustes > Apps > Safari > Extensões > Userscripts > Permitir Extensão.
+4. Voltar à página V-OPS Beta no Safari e tocar em “Abrir script de instalação em nova aba”.
+5. A aba pode exibir o código-fonte. Isso é esperado; não é necessário copiar ou editar o texto.
+6. Na aba do código, abrir o Menu da Página do Safari > Gerenciar Extensões > Userscripts. Tocar no aviso/opção para instalar o userscript.
+7. Voltar à aba Beta, atualizar a página e tocar em “Verificar assistente”.
+8. Ao abrir o SharePoint MODEC, permitir Userscripts para modec.sharepoint.com se o Safari solicitar. Se o menu do Userscripts mostrar “Enable Injection”, deixe essa opção ligada.
+
+IMPORTANTE SOBRE COMPATIBILIDADE
+- O código atual já usa a API moderna GM.getValue, GM.setValue e GM.deleteValue como alternativa às funções GM_* antigas; a documentação do Userscripts descreve essas APIs e GM.info.
+- A página de instalação foi preparada para orientar o fluxo, mas a execução real no iPhone 13 ainda precisa ser validada no dispositivo.
+- Safari no iOS é o caminho previsto. Chrome/Firefox/Edge para iOS não são apresentados como ambientes validados.
+- O usuário não deve colar o script em campo de texto, editar o código nem usar a cópia .txt para a instalação normal.
+
+AMBIENTES JÁ TESTADOS PELO USUÁRIO
+- Microsoft Edge no PC Windows: aprovado com userscript 0.2.5.
+- Firefox no Android (Galaxy S24+): aprovado com userscript 0.2.5.
+- Safari no iPhone 13: ainda pendente.
+
+SEGURANÇA / OPERAÇÃO
+- O userscript não clica em Save nem envia o formulário.
+- O pacote DEMO contém apenas valores fictícios e expira em 15 minutos.
+- Nenhuma credencial é solicitada ou armazenada.
 
 PUBLICAÇÃO
-Substitua os três arquivos nos caminhos indicados, faça Commit changes, aguarde
-o GitHub Pages publicar e atualize o userscript no Tampermonkey.
-
-TESTE
-Primeiro Edge no PC; depois Firefox no S24+.
-Preencha, anexe o print, clique em "Conferir formulário antes de salvar".
-Se houver pendência, copie o log de diagnóstico e envie.
-
-
-Novidade 0.2.5: o log inclui identificação estimada do tipo de dispositivo e sistema operacional. O modelo exato só aparece quando o navegador o disponibiliza; Firefox pode ocultá-lo.
-
-NOVIDADE 0.2.5
-O botão Ocultar agora recolhe o painel sem removê-lo da página. Um botão
-compacto Reexibir permanece disponível no canto inferior direito, tanto no
-computador quanto no celular. Clicar nele restaura o painel completo.
+Substitua os três arquivos nos caminhos indicados, faça Commit changes e aguarde o GitHub Pages publicar. Como o userscript permanece na versão 0.2.5, não é necessário reinstalá-lo nos dispositivos que já o utilizam; a página nova atualiza as instruções e a detecção do ambiente.
