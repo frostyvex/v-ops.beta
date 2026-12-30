@@ -1,31 +1,29 @@
 {
-  "name": "V-OPS Beta Starter + Assistant",
-  "version": "0.3.2",
-  "type": "github-pages-static-test-site",
+  "name": "V-OPS Beta Full App + V-Drops + Assistant Beta",
+  "app_version": "4.35.4",
+  "vdrops_version": "0.1.3",
+  "assistant_version": "0.3.3",
+  "type": "isolated-github-pages-beta-app",
   "entry": "index.html",
-  "repository_contents_required": [
-    "index.html",
-    "assistant-beta.html",
-    ".nojekyll",
-    "README.md",
-    "assistant/vops-assistant.user.js",
-    "assistant/vops-assistant.user.js.txt",
-    "assistant/README.md"
-  ],
-  "supported_initial_test": [
-    "Microsoft Edge Windows + Tampermonkey",
-    "Firefox Android + Tampermonkey",
-    "Safari iOS + Userscripts (previous versions tested; 0.3.2 pending)"
-  ],
-  "not_validated": [
-    "Clipboard image read/paste on Safari iOS",
-    "Clipboard image read/paste on Firefox Android",
-    "End-to-end V-OPS → Assistant → SharePoint image transfer"
-  ],
-  "mode": "DEMO_AND_LIVE_MV23",
+  "repository": "frostyvex/v-ops.beta",
+  "site": "https://frostyvex.github.io/v-ops.beta/",
+  "assistant_lab": "https://frostyvex.github.io/v-ops.beta/assistant-lab.html",
+  "firebase_mode": "disabled_local_only",
+  "production_firebase_included": false,
+  "production_userscript_matches": false,
+  "sharepoint_target": "MV23",
+  "assistant_update_url": "https://frostyvex.github.io/v-ops.beta/assistant/vops-assistant.user.js",
   "fills_form": true,
   "submits_form": false,
-  "reads_credentials": false,
-  "demo_ttl_minutes": 15,
-  "image_transfer": "V-Drops direct bridge or clipboard read/paste fallback; userscript storage, 15-minute expiry, attendance-bound"
+  "uses_demo_and_live_payloads": true,
+  "image_transfer": "PNG to Teams clipboard and V-Drops/Assistant; clipboard paste fallback; 15-minute expiry; attendance-bound; 8 MB max",
+  "diagnostics": "global app diagnostics plus Assistant events; local storage up to 7 days",
+  "safety": [
+    "Use fictitious flight data only in Beta",
+    "No Firebase production configuration",
+    "No synchronization to production",
+    "Do not save SharePoint test items",
+    "Do not publish this package in frostyvex/v-ops"
+  ],
+  "status": "beta_test_required"
 }
