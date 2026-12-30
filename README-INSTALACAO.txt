@@ -1,28 +1,34 @@
-V-OPS Assistant Beta 0.2.2 — Correção do campo Preposto
-=========================================================
+V-OPS Assistant Beta 0.2.3 — Conferência final antes de salvar
+================================================================
 
-Substitua no repositório Beta:
-- index.html
-- assistant/vops-assistant.user.js
-- assistant/vops-assistant.user.js.txt
+ARQUIVOS PARA SUBSTITUIR NO REPOSITÓRIO v-ops.beta
+1. index.html
+2. assistant/vops-assistant.user.js
+3. assistant/vops-assistant.user.js.txt
 
-ALTERAÇÃO
-Na versão 0.2.1, o fluxo encerrava a função quando não encontrava uma sugestão
-correspondente no diretório MODEC. Por isso o ciclo focus/blur não era executado.
+NOVIDADE
+Foi adicionado o botão "Conferir formulário antes de salvar" no painel do
+SharePoint. Ele verifica:
+- Os 18 campos obrigatórios definidos para a lista MODEC MV23.
+- Se os controles foram localizados.
+- Se os campos estão vazios ou ainda em opções padrão.
+- Se o SharePoint mantém mensagens de validação/aria-invalid.
+- Se o campo Desembarque diz "Anexado" mas não há imagem detectável em Attachments.
+- Se Voo Transferido? (opcional) está sem seleção, como aviso.
 
-Na 0.2.2:
-1. Tenta selecionar uma sugestão correspondente, quando disponível.
-2. Mesmo sem sugestão detectada, executa click/focus/blur no campo.
-3. Aguarda a atualização de validação do SharePoint.
-4. Confere se o texto permaneceu e se o aviso de obrigatório foi removido.
-5. Registra no log qual caminho foi usado e o estado da validação.
+O resultado mostra "pronto para revisar" ou lista os campos que precisam de
+correção. A conferência não salva, não envia e não clica no botão Save.
 
 IMPORTANTE
-O assistente não clica em Salvar e não envia o formulário. O sucesso do campo
-só é registrado se o texto permanecer e a validação não indicar erro.
+A verificação é uma checagem no navegador. O próprio SharePoint continua sendo
+a validação final ao salvar. Mesmo com todos os itens aprovados, revise os dados
+e os anexos antes de clicar manualmente em Save.
+
+PUBLICAÇÃO
+Substitua os três arquivos nos caminhos indicados, faça Commit changes, aguarde
+o GitHub Pages publicar e atualize o userscript no Tampermonkey.
 
 TESTE
-- Edge PC primeiro, depois Firefox Android.
-- Use um formulário de teste.
-- Verifique se a mensagem "You can't leave this blank" desaparece sem toque manual.
-- Se não desaparecer, copie o log e envie para análise.
+Primeiro Edge no PC; depois Firefox no S24+.
+Preencha, anexe o print, clique em "Conferir formulário antes de salvar".
+Se houver pendência, copie o log de diagnóstico e envie.
