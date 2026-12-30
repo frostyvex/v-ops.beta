@@ -3,8 +3,8 @@
 // @namespace    https://frostyvex.github.io/vops-assistant
 // @updateURL    https://frostyvex.github.io/v-ops.beta/assistant/vops-assistant.user.js
 // @downloadURL  https://frostyvex.github.io/v-ops.beta/assistant/vops-assistant.user.js
-// @version      0.1.3
-// @description  Assistente Beta do V-OPS para a lista SharePoint MODEC MV23. Preenche somente campos de texto mapeados após comando; nunca salva ou envia.
+// @version      0.1.5
+// @description  Assistente Beta V-OPS MV23: preenchimento de campos e anexo de print com fluxo adaptado a PC e celular; nunca salva.
 // @match        https://frostyvex.github.io/*
 // @match        https://modec.sharepoint.com/teams/TT-Jacarepagu-MV23/*
 // @run-at       document-idle
@@ -21,7 +21,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '0.1.3';
+  const VERSION = '0.1.5';
   const STORE_KEY = 'vops-assistant-demo-payload-v1';
   const BETA_PAGE = document.querySelector('meta[name="vops-assistant-beta"][content="true"]') !== null;
   const SHAREPOINT_HOST = location.hostname === 'modec.sharepoint.com';
@@ -130,17 +130,25 @@
         target: { company: 'MODEC', unit: 'MV23', listId: MV23_LIST_ID },
         fields: {
           atendimento: 'DEMO-VOPS-0001',
-          dataVoo: '2099-01-01',
+          dataVoo: '2099-01-01T00:00',
+          tipoVoo: 'Regular',
           unidade: 'MV23 - FPSP',
           aeronave: 'DEMO-000',
-          modelo: 'DADO FICTÍCIO',
           companhia: 'TESTE',
-          vooDe: '00:00',
-          checkin: '00:00',
-          decolagem: '00:00',
+          modelo: 'DADO FICTÍCIO',
+          troca: '0 x 0',
+          malote: 'Não',
+          descMalote: 'Não se aplica - teste fictício.',
+          noShow: 'Não',
+          descNoShow: 'Não se aplica - teste fictício.',
+          material: 'Não',
+          descMaterial: 'Não se aplica - teste fictício.',
+          decolagem: '2099-01-01T00:00',
+          pouso: '2099-01-01T02:40',
           preposto: 'USUÁRIO DE TESTE',
           observacoes: 'DADOS FICTÍCIOS. NÃO ENVIAR.',
-          desembarque: 'DESEMBARQUE FICTÍCIO - NÃO ENVIAR'
+          transferido: 'Não',
+          desembarque: 'Aguardando print DEMO'
         }
       };
 
@@ -190,12 +198,12 @@
       *{box-sizing:border-box}.panel{background:#211A2E;color:#fff;border:1px solid #A78BFA;border-radius:16px;box-shadow:0 12px 36px #0005;overflow:hidden;font-size:13px}
       .head{padding:12px 14px;background:linear-gradient(110deg,#5426A8,#7041C6);display:flex;align-items:center;justify-content:space-between;gap:8px}
       .brand{font-weight:800;font-size:14px}.beta{font-size:10px;border:1px solid #ffffff80;border-radius:999px;padding:3px 7px}
-      .body{padding:13px 14px}.warning{background:#513d1d;color:#ffe5b5;border:1px solid #97713a;padding:8px 9px;border-radius:9px;font-weight:800;font-size:11px;letter-spacing:.02em}
+      .body{padding:13px 14px;max-height:calc(100vh - 62px);overflow:auto}.warning{background:#513d1d;color:#ffe5b5;border:1px solid #97713a;padding:8px 9px;border-radius:9px;font-weight:800;font-size:11px;letter-spacing:.02em}
       .muted{color:#d1c6e1;font-size:11px;margin:8px 0}.rows{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}.item{background:#342747;border:1px solid #514064;border-radius:8px;padding:7px;min-width:0}.k{color:#c0afd9;font-size:10px}.v{font-weight:700;overflow-wrap:anywhere;font-size:12px;margin-top:2px}
-      .result{margin-top:10px;background:#173b32;color:#c7f6e8;border-radius:8px;padding:8px;font-size:11px}.actions{display:flex;gap:8px;margin-top:10px}.btn{border:0;border-radius:9px;padding:9px 11px;font-weight:800;cursor:pointer;font-size:12px}.btn:disabled{opacity:.55;cursor:wait}.fill{background:#65DCC0;color:#211A2E;width:100%}.clear{background:#A78BFA;color:#211A2E}.close{background:#493c59;color:#fff}.fill-result{margin-top:8px;background:#30233e;border:1px solid #514064;border-radius:8px;padding:8px;color:#e8def6;font-size:11px;line-height:1.45}.empty{padding:14px;color:#e1d9ec}.hidden{display:none!important}
+      .result{margin-top:10px;background:#173b32;color:#c7f6e8;border-radius:8px;padding:8px;font-size:11px}.actions{display:flex;gap:8px;margin-top:10px}.btn{border:0;border-radius:9px;padding:9px 11px;font-weight:800;cursor:pointer;font-size:12px}.btn:disabled{opacity:.55;cursor:wait}.fill{background:#65DCC0;color:#211A2E;width:100%}.attach{background:#a78bfa;color:#211A2E;width:100%}.secondary{background:#493c59;color:#fff;width:100%}.hint{font-size:10px;color:#cfc4dc;line-height:1.45;margin-top:7px}.clear{background:#A78BFA;color:#211A2E}.close{background:#493c59;color:#fff}.fill-result{margin-top:8px;background:#30233e;border:1px solid #514064;border-radius:8px;padding:8px;color:#e8def6;font-size:11px;line-height:1.45}.empty{padding:14px;color:#e1d9ec}.hidden{display:none!important}
     </style>
     <div class="panel" role="status" aria-live="polite">
-      <div class="head"><span class="brand">V-OPS Assistant</span><span class="beta">BETA 0.1.3 · TESTE</span></div>
+      <div class="head"><span class="brand">V-OPS Assistant</span><span class="beta">BETA 0.1.5 · TESTE</span></div>
       <div class="body" id="content"><div class="empty">Verificando se há um pacote fictício aguardando…</div></div>
     </div>`;
 
@@ -269,57 +277,461 @@
     return null;
   }
 
-  function setTextControlValue(control, value) {
-    const prototype = Object.getPrototypeOf(control);
-    const descriptor = Object.getOwnPropertyDescriptor(prototype, 'value');
-    if (descriptor && typeof descriptor.set === 'function') descriptor.set.call(control, value);
-    else control.value = value;
-
-    // Dispara os eventos que os formulários React/Fluent usam para reconhecer alterações.
-    control.dispatchEvent(new Event('input', { bubbles: true }));
-    control.dispatchEvent(new Event('change', { bubbles: true }));
+  function markControl(control) {
     control.style.outline = '2px solid #65DCC0';
     control.style.outlineOffset = '1px';
     control.setAttribute('data-vops-assistant-filled', 'true');
   }
 
-  function fillMappedTextFields(fields) {
-    const mappings = [
-      { label: 'Preposto Responsável 1', key: 'preposto' },
+  function nativeSetValue(control, value) {
+    if (control.isContentEditable) {
+      control.textContent = value;
+    } else {
+      const proto = control.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype
+        : control.tagName === 'SELECT' ? HTMLSelectElement.prototype : HTMLInputElement.prototype;
+      const descriptor = Object.getOwnPropertyDescriptor(proto, 'value');
+      if (descriptor && typeof descriptor.set === 'function') descriptor.set.call(control, value);
+      else control.value = value;
+    }
+    control.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+    control.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
+    control.dispatchEvent(new Event('blur', { bubbles: false }));
+    markControl(control);
+  }
+
+  function isoToUsDateTime(value) {
+    const m = String(value || '').match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+    if (!m) return String(value || '');
+    const hour24 = Number(m[4]);
+    const suffix = hour24 >= 12 ? 'PM' : 'AM';
+    const hour12 = (hour24 % 12) || 12;
+    return `${m[2]}/${m[3]}/${m[1]} ${String(hour12).padStart(2, '0')}:${m[5]} ${suffix}`;
+  }
+
+  function setTextControlValue(control, value) {
+    if (control.tagName === 'INPUT' && control.type === 'date') {
+      nativeSetValue(control, String(value).slice(0, 10));
+    } else if (control.tagName === 'INPUT' && control.type === 'datetime-local') {
+      nativeSetValue(control, String(value).slice(0, 16));
+    } else if (control.tagName === 'INPUT' && control.type === 'time') {
+      nativeSetValue(control, String(value).slice(11, 16));
+    } else {
+      nativeSetValue(control, isoToUsDateTime(value));
+    }
+  }
+
+  function getLabelledControl(labelText) {
+    return findControlForLabel(labelText);
+  }
+
+  function isWritableTextControl(element) {
+    if (!element || element.disabled || element.readOnly) return false;
+    if (element.isContentEditable || element.tagName === 'TEXTAREA') return true;
+    if (element.tagName !== 'INPUT') return false;
+    return ['text', 'search', 'email', 'tel', 'url', 'date', 'datetime-local', 'time'].includes(String(element.type || 'text').toLowerCase());
+  }
+
+  function wait(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+
+  function visibleOptions() {
+    return Array.from(document.querySelectorAll('[role="option"], [role="menuitem"], option'))
+      .filter(isVisibleElement);
+  }
+
+  async function chooseDropdown(labelText, value) {
+    const control = getLabelledControl(labelText);
+    if (!control || !value) return { ok: false, reason: 'controle não localizado' };
+
+    if (control.tagName === 'SELECT') {
+      const wanted = normalizeLabel(value);
+      const option = Array.from(control.options).find(o => normalizeLabel(o.textContent) === wanted || normalizeLabel(o.value) === wanted);
+      if (!option) return { ok: false, reason: `opção "${value}" não encontrada` };
+      nativeSetValue(control, option.value);
+      return { ok: true };
+    }
+
+    try { control.scrollIntoView({ block: 'center', behavior: 'instant' }); } catch (_) {}
+    control.click();
+    await wait(350);
+
+    const wanted = normalizeLabel(value);
+    const options = visibleOptions();
+    const option = options.find(o => normalizeLabel(o.innerText || o.textContent) === wanted)
+      || options.find(o => normalizeLabel(o.innerText || o.textContent).startsWith(wanted));
+
+    if (option) {
+      option.click();
+      await wait(250);
+      markControl(control);
+      return { ok: true };
+    }
+
+    // Não digita às cegas nem escolhe a primeira opção. A seleção deve ser confirmada pelo texto real do menu.
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    return { ok: false, reason: `opção "${value}" não apareceu no menu` };
+  }
+
+  async function fillPeoplePicker(labelText, value) {
+    const control = getLabelledControl(labelText);
+    if (!control || !value) return { ok: false, reason: 'controle não localizado' };
+    if (!isWritableTextControl(control)) return { ok: false, reason: 'controle não é editável' };
+    setTextControlValue(control, String(value));
+    await wait(1000);
+
+    // Pessoas só são confirmadas se o diretório devolver uma sugestão com o nome correspondente.
+    const wanted = normalizeLabel(value);
+    const options = visibleOptions();
+    const match = options.find(o => normalizeLabel(o.innerText || o.textContent).includes(wanted));
+    if (match) {
+      match.click();
+      await wait(250);
+      markControl(control);
+      return { ok: true, note: 'pessoa selecionada no diretório' };
+    }
+    return { ok: false, reason: 'nome digitado, mas o diretório não confirmou uma pessoa correspondente' };
+  }
+
+  async function fillAllRequiredFields(fields) {
+    const textMappings = [
       { label: 'Aeronave', key: 'aeronave' },
       { label: 'Nº Atendimento do Voo', key: 'atendimento' },
       { label: 'Cia Aérea', key: 'companhia' },
       { label: 'Tipo de Aeronave e Modelo', key: 'modelo' },
+      { label: 'Troca de Passageiros', key: 'troca' },
+      { label: 'Descrição do Malote', key: 'descMalote' },
+      { label: 'Descrição do No Show', key: 'descNoShow' },
+      { label: 'Descrição do Material', key: 'descMaterial' },
       { label: 'Desembarque', key: 'desembarque' },
       { label: 'Observações', key: 'observacoes' }
     ];
+    const filled = [], missing = [], manual = [];
 
-    const filled = [];
-    const missing = [];
-    const unsupported = [];
+    const person = await fillPeoplePicker('Preposto Responsável 1', fields.preposto);
+    if (person.ok) filled.push('Preposto Responsável 1');
+    else manual.push(`Preposto Responsável 1: ${person.reason}`);
 
-    for (const mapping of mappings) {
+    const dateMappings = [
+      { label: 'Data e Horário do Voo', key: 'dataVoo' },
+      { label: 'Horário Decolagem', key: 'decolagem' },
+      { label: 'Horário Pouso', key: 'pouso' }
+    ];
+    for (const mapping of dateMappings) {
       const value = fields && fields[mapping.key];
-      if (value == null || String(value).trim() === '') {
-        missing.push(`${mapping.label} (sem dado no pacote)`);
-        continue;
-      }
-
-      const control = findControlForLabel(mapping.label);
-      if (!control) {
-        missing.push(mapping.label);
-        continue;
-      }
-      if (!isTextEntry(control)) {
-        unsupported.push(mapping.label);
-        continue;
-      }
-
+      const control = getLabelledControl(mapping.label);
+      if (!value) { missing.push(`${mapping.label} (sem dado)`); continue; }
+      if (!control) { missing.push(mapping.label); continue; }
+      if (!isWritableTextControl(control)) { manual.push(`${mapping.label}: tipo de controle não reconhecido`); continue; }
       setTextControlValue(control, String(value));
       filled.push(mapping.label);
     }
 
-    return { total: mappings.length, filled, missing, unsupported };
+    for (const mapping of textMappings) {
+      const value = fields && fields[mapping.key];
+      if (value == null || String(value).trim() === '') { missing.push(`${mapping.label} (sem dado)`); continue; }
+      const control = getLabelledControl(mapping.label);
+      if (!control) { missing.push(mapping.label); continue; }
+      if (!isWritableTextControl(control)) { manual.push(`${mapping.label}: controle não editável`); continue; }
+      setTextControlValue(control, String(value));
+      filled.push(mapping.label);
+    }
+
+    const dropdownMappings = [
+      { label: 'Tipo do Voo', key: 'tipoVoo' },
+      { label: 'Malote?', key: 'malote' },
+      { label: 'No Show?', key: 'noShow' },
+      { label: 'Material?', key: 'material' },
+      { label: 'Voo Transferido?', key: 'transferido' }
+    ];
+    for (const mapping of dropdownMappings) {
+      const value = fields && fields[mapping.key];
+      if (!value) { missing.push(`${mapping.label} (sem dado)`); continue; }
+      const result = await chooseDropdown(mapping.label, String(value));
+      if (result.ok) filled.push(mapping.label);
+      else manual.push(`${mapping.label}: ${result.reason}`);
+    }
+
+    return { total: 19, filled, missing, manual };
+  }
+
+  function findAttachmentInput() {
+    const inputs = Array.from(document.querySelectorAll('input[type="file"]'))
+      .filter(input => !shadowHost.contains(input));
+    if (!inputs.length) return null;
+    return inputs.find(input => /image|png|jpe?g/i.test(input.accept || '')) || inputs[inputs.length - 1];
+  }
+
+  function findAddAttachmentsAction() {
+    const candidates = Array.from(document.querySelectorAll('button, a, [role="button"]')).filter(isVisibleElement);
+    return candidates.find(el => {
+      const text = normalizeLabel(el.innerText || el.textContent || el.getAttribute('aria-label'));
+      return text === 'add attachments' || text === 'adicionar anexos' || text === 'adicionar anexo';
+    }) || null;
+  }
+
+  function downloadImageFallback(file) {
+    const url = URL.createObjectURL(file);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = file.name;
+    link.style.display = 'none';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+  }
+
+  async function attachImageFile(file, downloadIfUnavailable = false) {
+    if (!file || !/^image\/(png|jpeg)$/i.test(file.type)) {
+      throw new Error('Selecione um arquivo PNG ou JPG.');
+    }
+
+    const input = findAttachmentInput();
+    if (!input) {
+      if (downloadIfUnavailable) downloadImageFallback(file);
+      const fallback = downloadIfUnavailable ? ` O print foi baixado como ${file.name}; clique em “Add attachments” e selecione esse arquivo na pasta Downloads.` : ' O print recortado continua preparado no painel. Abra “Add attachments” no SharePoint, feche o seletor se ele abrir e depois toque em “Tentar anexar print preparado”.';
+      throw new Error('O controle de anexos ainda não está disponível no formulário.' + fallback);
+    }
+
+    const transfer = new DataTransfer();
+    transfer.items.add(file);
+    input.files = transfer.files;
+    input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+    input.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
+    await wait(1200);
+
+    if (!input.files || !Array.from(input.files).some(f => f.name === file.name)) {
+      throw new Error('O navegador não confirmou a seleção do arquivo no controle de anexos.');
+    }
+    const visibleOnForm = (document.body.innerText || '').includes(file.name);
+    const desembarqueControl = getLabelledControl('Desembarque');
+    if (desembarqueControl && isWritableTextControl(desembarqueControl)) {
+      setTextControlValue(desembarqueControl, 'Anexado, demais informações no print');
+    }
+    return { name: file.name, size: file.size, visibleOnForm };
+  }
+
+  function downloadFileName(attendance) {
+    const safe = String(attendance || 'DESEMBARQUE').replace(/[^A-Za-z0-9_-]+/g, '_').slice(0, 48);
+    return `Desembarque_${safe}_${new Date().toISOString().replace(/[-:]/g, '').slice(0, 15)}.png`;
+  }
+
+  async function openCropDialog(sourceCanvas, attendance) {
+    return new Promise(resolve => {
+      const cropHost = document.createElement('div');
+      cropHost.style.cssText = 'position:fixed;inset:0;z-index:2147483647;';
+      const cropRoot = cropHost.attachShadow({ mode: 'open' });
+      const preview = document.createElement('canvas');
+      preview.width = sourceCanvas.width;
+      preview.height = sourceCanvas.height;
+      const ctx = preview.getContext('2d');
+      ctx.drawImage(sourceCanvas, 0, 0);
+      let start = null, selection = null, dragging = false;
+
+      cropRoot.innerHTML = `
+        <style>
+          *{box-sizing:border-box} .back{position:fixed;inset:0;background:#090611ed;color:#fff;display:flex;align-items:center;justify-content:center;padding:18px;font-family:system-ui,Segoe UI,Arial,sans-serif}
+          .card{width:min(1200px,96vw);max-height:96vh;overflow:auto;background:#211A2E;border:1px solid #A78BFA;border-radius:16px;padding:16px;box-shadow:0 15px 55px #0009}
+          h2{margin:0 0 6px;font-size:18px}.help{font-size:13px;color:#ddd1ee;margin-bottom:12px}.canvasbox{display:flex;justify-content:center;align-items:center;background:#100d16;border-radius:10px;min-height:120px;padding:8px;overflow:auto}
+          canvas{display:block;max-width:92vw;max-height:68vh;width:auto;height:auto;cursor:crosshair;touch-action:none}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+          button{border:0;border-radius:9px;padding:10px 14px;font-weight:800;cursor:pointer}.primary{background:#65DCC0;color:#211A2E}.secondary{background:#A78BFA;color:#211A2E}.cancel{background:#51445f;color:#fff}.primary:disabled{opacity:.45;cursor:not-allowed}
+        </style>
+        <div class="back"><section class="card">
+          <h2>Recortar print do desembarque</h2>
+          <div class="help">Arraste sobre a imagem para selecionar a área que deve ser anexada. Selecione apenas o trecho necessário, evitando dados que não pertencem ao desembarque.</div>
+          <div class="canvasbox" id="canvasbox"></div>
+          <div class="actions"><button class="primary" id="use" disabled>Anexar área selecionada</button><button class="secondary" id="full">Anexar imagem inteira</button><button class="cancel" id="cancel">Cancelar</button></div>
+        </section></div>`;
+      cropRoot.getElementById('canvasbox').appendChild(preview);
+      document.body.appendChild(cropHost);
+
+      function position(event) {
+        const rect = preview.getBoundingClientRect();
+        return {
+          x: Math.max(0, Math.min(preview.width, (event.clientX - rect.left) * preview.width / rect.width)),
+          y: Math.max(0, Math.min(preview.height, (event.clientY - rect.top) * preview.height / rect.height))
+        };
+      }
+      function redraw() {
+        ctx.clearRect(0, 0, preview.width, preview.height);
+        ctx.drawImage(sourceCanvas, 0, 0);
+        if (selection) {
+          const {x, y, w, h} = selection;
+          ctx.fillStyle = 'rgba(0,0,0,.42)';
+          ctx.fillRect(0, 0, preview.width, preview.height);
+          ctx.clearRect(x, y, w, h);
+          ctx.drawImage(sourceCanvas, x, y, w, h, x, y, w, h);
+          ctx.strokeStyle = '#65DCC0'; ctx.lineWidth = Math.max(3, preview.width / 600);
+          ctx.strokeRect(x, y, w, h);
+        }
+      }
+      preview.addEventListener('pointerdown', event => {
+        event.preventDefault();
+        preview.setPointerCapture(event.pointerId);
+        start = position(event); dragging = true; selection = {x:start.x,y:start.y,w:0,h:0}; redraw();
+      });
+      preview.addEventListener('pointermove', event => {
+        if (!dragging || !start) return;
+        const p = position(event);
+        selection = {x:Math.min(start.x,p.x),y:Math.min(start.y,p.y),w:Math.abs(p.x-start.x),h:Math.abs(p.y-start.y)};
+        redraw();
+      });
+      preview.addEventListener('pointerup', event => {
+        if (!dragging || !start) return;
+        const p = position(event);
+        selection = {x:Math.min(start.x,p.x),y:Math.min(start.y,p.y),w:Math.abs(p.x-start.x),h:Math.abs(p.y-start.y)};
+        dragging = false;
+        cropRoot.getElementById('use').disabled = selection.w < 12 || selection.h < 12;
+        redraw();
+      });
+
+      function finish(blob) { cropHost.remove(); resolve(blob); }
+      cropRoot.getElementById('cancel').addEventListener('click', () => finish(null));
+      cropRoot.getElementById('use').addEventListener('click', () => {
+        if (!selection || selection.w < 12 || selection.h < 12) return;
+        const cropped = document.createElement('canvas');
+        cropped.width = Math.round(selection.w); cropped.height = Math.round(selection.h);
+        cropped.getContext('2d').drawImage(sourceCanvas, selection.x, selection.y, selection.w, selection.h, 0, 0, cropped.width, cropped.height);
+        cropped.toBlob(blob => finish(blob), 'image/png');
+      });
+      cropRoot.getElementById('full').addEventListener('click', () => {
+        sourceCanvas.toBlob(blob => finish(blob), 'image/png');
+      });
+    });
+  }
+
+  async function captureAndAttach(attendance) {
+    if (!navigator.mediaDevices || typeof navigator.mediaDevices.getDisplayMedia !== 'function') {
+      throw new Error('A captura de tela do navegador não está disponível. Use “Anexar imagem existente”.');
+    }
+    // A chamada ocorre diretamente após o clique do usuário para respeitar a permissão do navegador.
+    const stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
+    try {
+      const video = document.createElement('video');
+      video.muted = true;
+      video.playsInline = true;
+      video.srcObject = stream;
+      await video.play();
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const capture = document.createElement('canvas');
+      capture.width = video.videoWidth;
+      capture.height = video.videoHeight;
+      if (!capture.width || !capture.height) throw new Error('A captura não retornou uma imagem válida.');
+      capture.getContext('2d').drawImage(video, 0, 0, capture.width, capture.height);
+      video.pause();
+      video.srcObject = null;
+      stream.getTracks().forEach(track => track.stop());
+      const blob = await openCropDialog(capture, attendance);
+      if (!blob) return { cancelled: true };
+      const file = new File([blob], downloadFileName(attendance), { type: 'image/png', lastModified: Date.now() });
+      return await attachImageFile(file, true);
+    } finally {
+      stream.getTracks().forEach(track => track.stop());
+    }
+  }
+
+  async function imageFileToCanvas(file) {
+    if (!file || !String(file.type || '').startsWith('image/')) {
+      throw new Error('O arquivo escolhido não foi reconhecido como imagem. Escolha um print em PNG ou JPG.');
+    }
+
+    let source = null;
+    let bitmap = null;
+    let objectUrl = null;
+    try {
+      if (typeof createImageBitmap === 'function') {
+        try { bitmap = await createImageBitmap(file); source = bitmap; } catch (_) { /* tenta o decodificador HTMLImageElement */ }
+      }
+      if (!source) {
+        objectUrl = URL.createObjectURL(file);
+        const image = new Image();
+        await new Promise((resolve, reject) => {
+          image.onload = resolve;
+          image.onerror = () => reject(new Error('Este navegador não conseguiu abrir essa imagem. Escolha um print em PNG ou JPG.'));
+          image.src = objectUrl;
+        });
+        source = image;
+      }
+
+      let width = Number(source.width || source.naturalWidth || 0);
+      let height = Number(source.height || source.naturalHeight || 0);
+      if (!width || !height) throw new Error('A imagem escolhida está vazia ou não pôde ser lida.');
+      // Limite para evitar consumo excessivo de memória em telefones; mantém a resolução normal de prints.
+      const maxSide = 6000;
+      const scale = Math.min(1, maxSide / Math.max(width, height));
+      width = Math.max(1, Math.round(width * scale));
+      height = Math.max(1, Math.round(height * scale));
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const context = canvas.getContext('2d');
+      if (!context) throw new Error('Não foi possível preparar a imagem para recorte.');
+      context.drawImage(source, 0, 0, width, height);
+      return canvas;
+    } finally {
+      if (bitmap && typeof bitmap.close === 'function') bitmap.close();
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    }
+  }
+
+  function setupImagePicker(button, attendance, output, retryButton, downloadButton) {
+    const picker = document.createElement('input');
+    picker.type = 'file';
+    // Sem atributo capture: permite escolher entre Fotos/Galeria, Arquivos/Downloads ou câmera, conforme o aparelho.
+    picker.accept = 'image/*';
+    picker.style.cssText = 'position:fixed;left:-10000px;top:-10000px;width:1px;height:1px;opacity:0;';
+    root.appendChild(picker);
+
+    let pendingFile = null;
+    async function attachPreparedFile() {
+      if (!pendingFile) return;
+      retryButton.disabled = true;
+      retryButton.textContent = 'Anexando…';
+      try {
+        const result = await attachImageFile(pendingFile, false);
+        output.textContent = `Print preparado e selecionado no controle Attachments: ${result.name} (${Math.max(1, Math.round(result.size / 1024))} KB). ${result.visibleOnForm ? 'O nome do arquivo aparece no formulário.' : 'Confira visualmente se o SharePoint listou o arquivo.'} O item ainda não foi salvo.`;
+        pendingFile = null;
+        retryButton.classList.add('hidden');
+        downloadButton.classList.add('hidden');
+      } catch (error) {
+        output.textContent = `O print foi recortado e continua preparado. O navegador/SharePoint não confirmou o anexo direto: ${String(error?.message || error)}. Você pode tentar novamente ou baixar o PNG e anexá-lo pelo botão Add attachments do próprio SharePoint.`;
+        retryButton.classList.remove('hidden');
+        downloadButton.classList.remove('hidden');
+      } finally {
+        retryButton.disabled = false;
+        retryButton.textContent = 'Tentar anexar print preparado';
+      }
+    }
+
+    button.addEventListener('click', () => picker.click());
+    retryButton.addEventListener('click', attachPreparedFile);
+    downloadButton.addEventListener('click', () => {
+      if (!pendingFile) return;
+      downloadImageFallback(pendingFile);
+      output.textContent = `PNG ${pendingFile.name} baixado. No SharePoint, toque em Add attachments e selecione o arquivo na pasta Downloads/Arquivos. Depois confira se o nome aparece no formulário. O item não foi salvo.`;
+    });
+    picker.addEventListener('change', async () => {
+      const file = picker.files && picker.files[0];
+      if (!file) return;
+      button.disabled = true;
+      button.textContent = 'Abrindo imagem…';
+      try {
+        const sourceCanvas = await imageFileToCanvas(file);
+        const blob = await openCropDialog(sourceCanvas, attendance);
+        if (!blob) {
+          output.textContent = 'Recorte cancelado. Nenhum arquivo foi anexado.';
+          return;
+        }
+        pendingFile = new File([blob], downloadFileName(attendance), { type: 'image/png', lastModified: Date.now() });
+        output.textContent = 'Recorte pronto. Encaminhando ao campo Attachments…';
+        await attachPreparedFile();
+      } catch (error) {
+        output.textContent = `Não foi possível preparar o print: ${String(error?.message || error)}. Tente uma captura em PNG ou JPG.`;
+      } finally {
+        picker.value = '';
+        button.disabled = false;
+        button.textContent = 'Selecionar print do aparelho/computador e recortar';
+      }
+    });
   }
 
   async function render() {
@@ -332,42 +744,88 @@
     }
 
     const match = isTargetSharePointForm() && normalizeListId(payload.target?.listId) === MV23_LIST_ID;
+    const labels = {
+      atendimento: 'Atendimento', dataVoo: 'Data/hora do voo', tipoVoo: 'Tipo do voo', unidade: 'Unidade',
+      aeronave: 'Aeronave', companhia: 'Cia aérea', modelo: 'Modelo', troca: 'Troca de passageiros',
+      malote: 'Malote?', descMalote: 'Descrição do malote', noShow: 'No show?', descNoShow: 'Descrição do no show',
+      material: 'Material?', descMaterial: 'Descrição do material', decolagem: 'Decolagem', pouso: 'Pouso',
+      preposto: 'Preposto', observacoes: 'Observações', transferido: 'Voo transferido?', desembarque: 'Desembarque'
+    };
     const rows = Object.entries(payload.fields || {}).map(([key, value]) =>
-      `<div class="item"><div class="k">${esc(key)}</div><div class="v">${esc(value)}</div></div>`
+      `<div class="item"><div class="k">${esc(labels[key] || key)}</div><div class="v">${esc(value)}</div></div>`
     ).join('');
+
+    const ua = navigator.userAgent || '';
+    const isMobileDevice = /Android|iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const canCaptureDesktop = !isMobileDevice && !!(navigator.mediaDevices && typeof navigator.mediaDevices.getDisplayMedia === 'function');
+    const captureAction = canCaptureDesktop
+      ? '<div class="actions"><button class="btn secondary" id="capture">Capturar tela do computador</button></div>'
+      : '';
+    const captureHint = isMobileDevice
+      ? 'No celular: faça a captura de tela pelos botões do aparelho, volte ao formulário e escolha o print em Fotos/Galeria/Arquivos. Depois recorte a parte do desembarque dentro do V-OPS Assistant.'
+      : 'No computador: use “Capturar tela do computador” ou escolha um print salvo. Depois recorte a área do desembarque.';
 
     box.innerHTML = `
       <div class="warning">DADOS FICTÍCIOS · PREENCHIMENTO SOB COMANDO · NÃO ENVIAR</div>
-      <div class="muted">${match ? 'Lista MV23 reconhecida. O pacote de teste chegou ao formulário correto.' : 'A lista aberta não corresponde ao destino do pacote de teste MV23.'}</div>
+      <div class="muted">${match ? 'Lista MV23 reconhecida. Pacote de teste completo recebido.' : 'A lista aberta não corresponde ao destino do pacote de teste MV23.'}</div>
       <div class="rows">${rows}</div>
-      <div class="result">${match ? '✓ Comunicação V-OPS → assistente → SharePoint confirmada.' : '⚠ Confira se abriu a lista MV23 correta.'}<br>Os campos só serão alterados quando você clicar no botão abaixo. O assistente nunca clica em Salvar.</div>
-      <div class="actions"><button class="btn fill" id="fill" ${match ? '' : 'disabled'}>Preencher 7 campos de texto</button></div>
-      <div class="fill-result" id="fill-result">Pronto para preencher somente os 7 campos de texto mapeados. Datas, horários, menus de escolha, anexos e Salvar não serão alterados.</div>
+      <div class="result">${match ? '✓ Comunicação V-OPS → assistente → SharePoint confirmada.' : '⚠ Confira se abriu a lista MV23 correta.'}<br>O preenchimento e o anexo só acontecem quando você clicar nos botões. O assistente nunca clica em Salvar.</div>
+      <div class="actions"><button class="btn fill" id="fill" ${match ? '' : 'disabled'}>Preencher campos obrigatórios</button></div>
+      <div class="fill-result" id="fill-result">Pronto para preencher os 19 campos mapeados. A seleção de pessoa depende de uma correspondência no diretório MODEC.</div>
+      <div class="actions"><button class="btn attach" id="pick-image" ${match ? '' : 'disabled'}>Selecionar print do aparelho/computador e recortar</button></div>
+      ${captureAction}
+      <div class="hint">${captureHint} O arquivo é encaminhado ao controle Attachments desta lista; o item continua sem ser salvo.</div>
+      <div class="actions"><button class="btn secondary hidden" id="retry-attach">Tentar anexar print preparado</button></div>
+      <div class="actions"><button class="btn secondary hidden" id="download-prepared">Baixar PNG para anexar manualmente</button></div>
+      <div class="fill-result" id="attach-result">Nenhum print anexado nesta sessão.</div>
       <div class="actions"><button class="btn clear" id="clear">Limpar dados de teste</button><button class="btn close" id="hide">Ocultar</button></div>`;
 
-    root.getElementById('fill').addEventListener('click', () => {
+    root.getElementById('fill').addEventListener('click', async () => {
       const button = root.getElementById('fill');
       const output = root.getElementById('fill-result');
       button.disabled = true;
       button.textContent = 'Preenchendo…';
-
       try {
-        const result = fillMappedTextFields(payload.fields || {});
-        const lines = [`Preenchidos: ${result.filled.length} de ${result.total} campos.`];
+        const result = await fillAllRequiredFields(payload.fields || {});
+        const lines = [`Campos preenchidos/localizados: ${result.filled.length} de ${result.total}.`];
         if (result.filled.length) lines.push(`✓ ${result.filled.join(' · ')}`);
-        if (result.missing.length) lines.push(`Não localizados/sem dado: ${result.missing.join(' · ')}`);
-        if (result.unsupported.length) lines.push(`Tipo de controle não suportado: ${result.unsupported.join(' · ')}`);
-        lines.push('Nenhum menu de escolha, data, horário ou anexo foi alterado. O botão Salvar não foi acionado.');
+        if (result.missing.length) lines.push(`Sem dado ou não localizados: ${result.missing.join(' · ')}`);
+        if (result.manual.length) lines.push(`Revisão manual necessária: ${result.manual.join(' · ')}`);
+        lines.push('Datas, horários, listas e textos foram apenas preparados para revisão. Nenhum salvamento foi realizado.');
         output.textContent = lines.join('\n');
         output.style.whiteSpace = 'pre-line';
-        button.textContent = result.filled.length ? 'Preenchimento executado' : 'Tentar preencher novamente';
+        button.textContent = result.filled.length ? 'Preenchimento executado' : 'Tentar novamente';
       } catch (error) {
-        output.textContent = `Não foi possível preencher: ${String(error?.message || error)}. Nenhum envio foi realizado.`;
+        output.textContent = `Não foi possível completar o preenchimento: ${String(error?.message || error)}. Nenhum envio foi realizado.`;
         button.textContent = 'Tentar novamente';
       } finally {
         button.disabled = false;
       }
     });
+
+    const attachOutput = root.getElementById('attach-result');
+    const retryButton = root.getElementById('retry-attach');
+    const downloadButton = root.getElementById('download-prepared');
+    const pickButton = root.getElementById('pick-image');
+    setupImagePicker(pickButton, payload.fields?.atendimento, attachOutput, retryButton, downloadButton);
+
+    const captureButton = root.getElementById('capture');
+    if (captureButton) {
+      captureButton.addEventListener('click', async () => {
+        captureButton.disabled = true;
+        captureButton.textContent = 'Aguardando captura…';
+        try {
+          const result = await captureAndAttach(payload.fields?.atendimento);
+          if (result.cancelled) attachOutput.textContent = 'Captura cancelada. Nenhum arquivo foi anexado.';
+          else attachOutput.textContent = `Print encaminhado ao controle Attachments: ${result.name} (${Math.max(1, Math.round(result.size / 1024))} KB). ${result.visibleOnForm ? 'O nome do arquivo aparece no formulário.' : 'Confira visualmente se o SharePoint listou o arquivo.'} O item ainda não foi salvo.`;
+        } catch (error) {
+          attachOutput.textContent = `Falha na captura/anexo: ${String(error?.message || error)}. Use “Selecionar print do aparelho/computador e recortar”.`;
+        } finally {
+          captureButton.disabled = false;
+          captureButton.textContent = 'Capturar tela do computador';
+        }
+      });
+    }
 
     root.getElementById('clear').addEventListener('click', async () => {
       await gmDelete(STORE_KEY);
