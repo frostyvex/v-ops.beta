@@ -1,14 +1,7 @@
-# V-OPS Assistant Beta 0.1 — pacote de sobreposição
+# V-OPS Assistant 0.3.1 — integração de imagem V-Drops
 
-Este pacote contém somente os arquivos novos do assistente. Não substitui `index.html`, Firebase, service worker, configurações ou arquivos existentes do repositório Beta.
+Esta versão adiciona recebimento temporário de PNG enviado pelo V-Drops. Na página SharePoint MV23, o usuário escolhe **Anexar imagem recebida do V-Drops**. O userscript não salva o formulário.
 
-## Conteúdo a copiar para a raiz do repositório Beta
+O PNG é mantido no armazenamento do gerenciador por até 15 minutos, com limite de 8 MB. Após confirmação do controle de anexos, o item temporário é removido. Se o anexo falhar, o arquivo temporário permanece até expirar para permitir nova tentativa.
 
-- `assistant-beta.html`
-- pasta `assistant/`
-
-Depois de publicar, abra o arquivo `assistant-beta.html` no endereço GitHub Pages do repositório.
-
-O código foi desenhado para a conta GitHub Pages `frostyvex.github.io`, conforme o domínio V-OPS fornecido. Se o Beta estiver hospedado em outro domínio, o cabeçalho `@match` do userscript precisará ser atualizado antes da instalação.
-
-A URL final do repositório Beta não foi fornecida nesta conversa. Por isso este pacote não contém um link de atualização remota automática fixo. Assim que a URL for conhecida, podemos configurar `@updateURL` e `@downloadURL` sem alterar o fluxo de funcionamento.
+A versão anterior 0.3.0 deve ser substituída pelo userscript 0.3.1 em todos os navegadores de teste.

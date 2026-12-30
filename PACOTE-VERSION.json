@@ -1,6 +1,6 @@
 {
   "name": "V-OPS Beta Starter + Assistant",
-  "version": "0.1.1",
+  "version": "0.3.1",
   "type": "github-pages-static-test-site",
   "entry": "index.html",
   "repository_contents_required": [
@@ -23,9 +23,10 @@
     "Samsung Internet",
     "Chrome Android"
   ],
-  "mode": "DEMO_ONLY",
-  "fills_form": false,
+  "mode": "DEMO_AND_LIVE_MV23",
+  "fills_form": true,
   "submits_form": false,
   "reads_credentials": false,
-  "demo_ttl_minutes": 15
+  "demo_ttl_minutes": 15,
+  "image_transfer": "V-Drops PNG via userscript storage, 15-minute expiry"
 }

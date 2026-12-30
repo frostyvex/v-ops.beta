@@ -3,9 +3,10 @@
 // @namespace    https://frostyvex.github.io/vops-assistant
 // @updateURL    https://frostyvex.github.io/v-ops.beta/assistant/vops-assistant.user.js
 // @downloadURL  https://frostyvex.github.io/v-ops.beta/assistant/vops-assistant.user.js
-// @version      0.2.5
+// @version      0.3.1
 // @description  Assistente Beta V-OPS MV23: ponte de comunicação multiplataforma, preenchimento e anexo; nunca salva.
 // @match        https://frostyvex.github.io/*
+// @match        https://frostyvex.github.io/v-ops/*
 // @match        https://modec.sharepoint.com/teams/TT-Jacarepagu-MV23/*
 // @run-at       document-idle
 // @noframes
@@ -21,9 +22,12 @@
 (function () {
   'use strict';
 
-  const VERSION = '0.2.5';
+  const VERSION = '0.3.1';
   const STORE_KEY = 'vops-assistant-demo-payload-v1';
+  const LIVE_STORE_KEY = 'vops-assistant-live-payload-v1';
+  const IMAGE_STORE_KEY = 'vops-assistant-live-image-v1';
   const BETA_PAGE = document.querySelector('meta[name="vops-assistant-beta"][content="true"]') !== null || (location.hostname === 'frostyvex.github.io' && /^\/v-ops\.beta(?:\/|$)/i.test(location.pathname));
+  const VOPS_PAGE = location.hostname === 'frostyvex.github.io' && /^\/v-ops(?:\/|$)/i.test(location.pathname);
   const SHAREPOINT_HOST = location.hostname === 'modec.sharepoint.com';
   const MV23_LIST_ID = '7DF668AF-10ED-41F0-B197-60DA80BCE846';
   const MAX_AGE_MS = 15 * 60 * 1000;
@@ -44,7 +48,7 @@
     if (diagnosticLog.length > 120) diagnosticLog.splice(0, diagnosticLog.length - 120);
 
     // Na página Beta, expõe somente dados técnicos e mensagens sem valores de campos.
-    if (BETA_PAGE && typeof bridge !== 'undefined' && bridge) {
+    if ((BETA_PAGE || VOPS_PAGE) && typeof bridge !== 'undefined' && bridge) {
       try {
         bridge.setAttribute('data-vops-diagnostics', JSON.stringify(diagnosticLog.slice(-80)));
       } catch (_) {}
@@ -151,7 +155,7 @@
     return node;
   }
 
-  const bridge = BETA_PAGE ? bridgeNode() : null;
+  const bridge = (BETA_PAGE || VOPS_PAGE) ? bridgeNode() : null;
 
   function emit(name, detail) {
     if (!bridge) return;
@@ -198,7 +202,7 @@
 
   // Sinal de diagnóstico visível ao DOM da página. Se este atributo não
   // aparecer no Beta, o userscript não chegou a executar nessa página.
-  if (BETA_PAGE && bridge) {
+  if ((BETA_PAGE || VOPS_PAGE) && bridge) {
     try {
       bridge.setAttribute('data-vops-userscript-ready', JSON.stringify({
         version: VERSION,
@@ -251,7 +255,7 @@
     return true;
   }
 
-  if (BETA_PAGE) {
+  if (BETA_PAGE || VOPS_PAGE) {
     diagnostic('INFO', 'INICIALIZAÇÃO', 'Userscript executado na página Beta.', {
       version: VERSION, manager: handlerName(), browser: runtimeBrowser()
     });
@@ -317,6 +321,39 @@
       }
     });
 
+    listen('vops-assistant-send-live', async event => {
+      const payload = parseDetail(event);
+      diagnostic('INFO', 'V-DROPS', 'Pacote real recebido do V-OPS; validando estrutura.');
+      if (payload.schema !== 'vops-assistant-live/1' || payload.mode !== 'LIVE' || payload.target?.company !== 'MODEC' || !payload.target?.unit || normalizeListId(payload.target?.listId) !== MV23_LIST_ID) {
+        diagnostic('ERROR', 'V-DROPS', 'Pacote rejeitado: esquema, modo ou destino inválido.');
+        emit('vops-assistant-live-saved', { ok: false, error: 'Pacote LIVE inválido ou destino não suportado.' });
+        return;
+      }
+      const required = ['atendimento','dataVoo','tipoVoo','aeronave','companhia','modelo','preposto','decolagem','pouso','desembarque'];
+      const missing = required.filter(k => !String(payload.fields?.[k] ?? '').trim());
+      if (missing.length) {
+        emit('vops-assistant-live-saved', { ok: false, error: 'Campos ausentes: ' + missing.join(', ') });
+        diagnostic('WARN', 'V-DROPS', 'Pacote LIVE incompleto.', { missing });
+        return;
+      }
+      const safe = { schema:'vops-assistant-live/1', mode:'LIVE', createdAt:Date.now(), expiresAt:Math.min(Number(payload.expiresAt)||Date.now()+MAX_AGE_MS,Date.now()+MAX_AGE_MS), target:{company:'MODEC',unit:String(payload.target.unit),listId:MV23_LIST_ID}, fields:payload.fields, meta:payload.meta||{} };
+      try { await gmSet(LIVE_STORE_KEY, safe); await gmDelete(STORE_KEY); diagnostic('SUCCESS','V-DROPS','Pacote real armazenado no gerenciador.',{unit:safe.target.unit,fieldCount:Object.keys(safe.fields).length,ttlMinutes:15}); emit('vops-assistant-live-saved',{ok:true,expiresAt:safe.expiresAt}); }
+      catch(error){diagnostic('ERROR','V-DROPS','Falha ao armazenar pacote real.',{error:errorText(error)});emit('vops-assistant-live-saved',{ok:false,error:errorText(error)});}
+    });
+    listen('vops-assistant-send-image', async event => {
+      const payload = parseDetail(event);
+      diagnostic('INFO', 'ANEXO V-DROPS', 'Imagem recebida do V-OPS; validando arquivo.');
+      const dataUrl = String(payload.dataUrl || '');
+      if (payload.schema !== 'vops-assistant-image/1' || payload.mode !== 'IMAGE' || !/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(dataUrl) || dataUrl.length > 11*1024*1024) {
+        emit('vops-assistant-image-saved', {ok:false,error:'Imagem inválida, formato não suportado ou arquivo acima do limite.'});
+        diagnostic('ERROR','ANEXO V-DROPS','Imagem recusada por validação de formato/tamanho.');
+        return;
+      }
+      const safe = {schema:'vops-assistant-image/1',mode:'IMAGE',createdAt:Date.now(),expiresAt:Math.min(Number(payload.expiresAt)||Date.now()+MAX_AGE_MS,Date.now()+MAX_AGE_MS),fileName:String(payload.fileName||'relatorio-desembarque.png').replace(/[^a-zA-Z0-9._-]/g,'_'),dataUrl,meta:payload.meta||{}};
+      try { await gmSet(IMAGE_STORE_KEY,safe); diagnostic('SUCCESS','ANEXO V-DROPS','Imagem armazenada temporariamente no gerenciador.',{fileName:safe.fileName,sizeKB:Math.round(dataUrl.length*0.75/1024),ttlMinutes:15}); emit('vops-assistant-image-saved',{ok:true,fileName:safe.fileName,expiresAt:safe.expiresAt}); }
+      catch(error){diagnostic('ERROR','ANEXO V-DROPS','Falha ao armazenar imagem.',{error:errorText(error)});emit('vops-assistant-image-saved',{ok:false,error:errorText(error)});}
+    });
+
     listen('vops-assistant-clear-demo', async () => {
       diagnostic('INFO', 'PACOTE DEMO', 'Pedido para limpar pacote recebido.');
       try {
@@ -346,19 +383,17 @@
   async function readPayload() {
     diagnostic('INFO', 'PACOTE DEMO', 'Consultando pacote fictício armazenado.');
     try {
-      const payload = await gmGet(STORE_KEY, null);
-      if (!payload || payload.schema !== 'vops-assistant-demo/1' || payload.mode !== 'DEMO') {
-        diagnostic('WARN', 'PACOTE DEMO', 'Nenhum pacote DEMO válido foi encontrado.');
-        return null;
+      const live = await gmGet(LIVE_STORE_KEY, null);
+      const demo = await gmGet(STORE_KEY, null);
+      const payload = live && live.schema === 'vops-assistant-live/1' && live.mode === 'LIVE' ? live : demo;
+      if (!payload || !((payload.schema === 'vops-assistant-live/1' && payload.mode === 'LIVE') || (payload.schema === 'vops-assistant-demo/1' && payload.mode === 'DEMO'))) {
+        diagnostic('WARN', 'PACOTE', 'Nenhum pacote LIVE ou DEMO válido foi encontrado.'); return null;
       }
       if (!payload.expiresAt || Date.now() > Number(payload.expiresAt)) {
-        await gmDelete(STORE_KEY);
-        diagnostic('WARN', 'PACOTE DEMO', 'Pacote expirado e removido.');
-        return null;
+        await gmDelete(payload.mode === 'LIVE' ? LIVE_STORE_KEY : STORE_KEY);
+        diagnostic('WARN', 'PACOTE', 'Pacote expirado e removido.'); return null;
       }
-      diagnostic('SUCCESS', 'PACOTE DEMO', 'Pacote DEMO válido carregado.', {
-        unit: payload.target?.unit || 'indefinida', fieldCount: Object.keys(payload.fields || {}).length
-      });
+      diagnostic('SUCCESS', payload.mode === 'LIVE' ? 'V-DROPS' : 'PACOTE DEMO', payload.mode === 'LIVE' ? 'Pacote real do V-OPS carregado.' : 'Pacote DEMO válido carregado.', {unit:payload.target?.unit||'indefinida',fieldCount:Object.keys(payload.fields||{}).length});
       return payload;
     } catch (error) {
       diagnostic('ERROR', 'PACOTE DEMO', 'Falha ao ler o armazenamento do Tampermonkey.', { error: errorText(error) });
@@ -383,7 +418,7 @@
       .diag{margin-top:10px;border:1px solid #514064;border-radius:9px;background:#191322;padding:8px}.diag-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:800;font-size:11px}.diag-count{color:#c0afd9;font-weight:500}.diag-log{margin:7px 0 0;max-height:135px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:10px/1.45 ui-monospace,Consolas,monospace;color:#ddd2eb}.diag-actions{display:flex;gap:6px;margin-top:7px}.diag-actions .btn{flex:1;font-size:10px;padding:7px 5px}
     </style>
     <div class="panel" role="status" aria-live="polite">
-      <div class="head"><span class="brand">V-OPS Assistant</span><span class="beta">BETA 0.2.5 · TESTE</span></div>
+      <div class="head"><span class="brand">V-OPS Assistant</span><span class="beta">BETA 0.3.0 · INTEGRAÇÃO</span></div>
       <div class="body" id="content"><div class="empty">Verificando se há um pacote fictício aguardando…</div></div>
     </div>
     <div class="reopen-wrap hidden" id="reopen-wrap"><button class="reopen" id="reopen" type="button" aria-label="Reexibir V-OPS Assistant">Reexibir</button></div>`;
@@ -1359,7 +1394,7 @@
 
     if (!payload) {
       box.innerHTML = `
-        <div class="empty">Nenhum pacote fictício disponível ou o pacote expirou. Volte ao V-OPS Beta, envie novamente o teste e retorne a esta página.</div>
+        <div class="empty">Nenhum pacote V-Drops ou DEMO disponível, ou o pacote expirou. Volte ao V-OPS, abra V-Drops e transfira os dados; para testes, use o V-OPS Beta.</div>
         <section class="diag" aria-label="Diagnóstico do V-OPS Assistant">
           <div class="diag-head"><span>Log de diagnóstico</span><span class="diag-count" id="diag-count">0 eventos</span></div>
           <pre class="diag-log" id="diag-output">Consultando pacote…</pre>
@@ -1404,6 +1439,7 @@
       <div class="actions"><button class="btn secondary" id="preflight" ${match ? '' : 'disabled'}>Conferir formulário antes de salvar</button></div>
       <div class="preflight" id="preflight-result">A conferência verifica os 18 campos obrigatórios, mensagens de validação e a consistência do anexo de desembarque. Não salva o formulário.</div>
       <div class="actions"><button class="btn attach" id="pick-image" ${match ? '' : 'disabled'}>Selecionar print do aparelho/computador e recortar</button></div>
+      <div class="actions"><button class="btn secondary" id="attach-vdrops-image" ${match ? '' : 'disabled'}>Anexar imagem recebida do V-Drops</button></div>
       ${captureAction}
       <div class="hint">${captureHint} O arquivo é encaminhado ao controle Attachments desta lista; o item continua sem ser salvo.</div>
       <div class="actions"><button class="btn secondary hidden" id="retry-attach">Tentar anexar print preparado</button></div>
@@ -1470,6 +1506,25 @@
     const downloadButton = root.getElementById('download-prepared');
     const pickButton = root.getElementById('pick-image');
     setupImagePicker(pickButton, payload.fields?.atendimento, attachOutput, retryButton, downloadButton);
+    const vDropsImageButton = root.getElementById('attach-vdrops-image');
+    if (vDropsImageButton) vDropsImageButton.addEventListener('click', async () => {
+      vDropsImageButton.disabled = true; vDropsImageButton.textContent = 'Preparando anexo…';
+      try {
+        const image = await gmGet(IMAGE_STORE_KEY, null);
+        if (!image || image.schema !== 'vops-assistant-image/1' || image.expiresAt < Date.now()) throw new Error('Nenhuma imagem válida do V-Drops foi encontrada ou ela expirou. Gere e envie novamente pelo V-OPS.');
+        const comma = image.dataUrl.indexOf(',');
+        const binary = atob(image.dataUrl.slice(comma+1));
+        const bytes = new Uint8Array(binary.length); for(let i=0;i<binary.length;i++) bytes[i]=binary.charCodeAt(i);
+        const file = new File([bytes], image.fileName || downloadFileName(payload.fields?.atendimento), {type:'image/png',lastModified:Date.now()});
+        const result = await attachImageFile(file, false);
+        await gmDelete(IMAGE_STORE_KEY);
+        attachOutput.textContent = `Imagem do V-Drops encaminhada ao SharePoint: ${result.name} (${Math.max(1,Math.round(result.size/1024))} KB). Confira se o arquivo aparece em Attachments. O item ainda não foi salvo.`;
+        diagnostic('SUCCESS','ANEXO V-DROPS','Imagem transferida do V-OPS e anexada ao controle SharePoint.',{fileName:result.name,sizeKB:Math.round(result.size/1024)});
+      } catch(error) {
+        attachOutput.textContent = `Não foi possível anexar a imagem do V-Drops: ${errorText(error)}. A imagem temporária será mantida até expirar; você pode tentar novamente.`;
+        diagnostic('ERROR','ANEXO V-DROPS','Falha ao anexar imagem recebida.',{error:errorText(error)});
+      } finally { vDropsImageButton.disabled=false; vDropsImageButton.textContent='Anexar imagem recebida do V-Drops'; }
+    });
 
     const captureButton = root.getElementById('capture');
     if (captureButton) {
