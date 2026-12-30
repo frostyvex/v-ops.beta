@@ -23,7 +23,6 @@
     <div class="pill">BETA 0.1.1 · LABORATÓRIO DE TESTES</div>
     <p style="margin:17px 0 0;color:#f0eafd">Esta é a primeira página do repositório Beta. Ela testa a comunicação entre o V-OPS e o complemento do navegador. Não altera nem envia formulários.</p>
   </header>
-
   <section class="section">
     <h2>1. Preparar o navegador</h2>
     <p class="muted" id="device-summary">Identificando seu dispositivo…</p>
@@ -31,7 +30,6 @@
     <div class="actions" id="platform-actions"></div>
     <div class="notice">Para o primeiro teste, use Firefox no Android ou Chrome/Opera GX no computador. O iPhone ficará para a segunda rodada, depois de validar o fluxo básico.</div>
   </section>
-
   <section class="section">
     <h2>2. Instalar V-OPS Assistant</h2>
     <p class="muted">Depois de instalar Tampermonkey, toque no botão. O gerenciador deve reconhecer o arquivo e mostrar a tela de instalação.</p>
@@ -41,14 +39,12 @@
     </div>
     <p class="small">O botão principal instala pelo endereço publicado no GitHub Pages. O arquivo TXT é apenas uma cópia de segurança; não é o botão de instalação.</p>
   </section>
-
   <section class="section">
     <h2>3. Verificar a instalação</h2>
     <p class="muted">Confirma se o complemento está ativo nesta página.</p>
     <button class="btn" id="ping" type="button">Verificar assistente</button>
     <div class="status" id="ping-status" role="status" aria-live="polite">Aguardando verificação.</div>
   </section>
-
   <section class="section">
     <h2>4. Enviar pacote fictício</h2>
     <p class="muted">Este teste usa somente dados inventados. O pacote expira automaticamente após 15 minutos.</p>
@@ -64,7 +60,6 @@
     </div>
     <div class="status" id="send-status" role="status" aria-live="polite">Nenhum pacote enviado.</div>
   </section>
-
   <section class="section">
     <h2>5. Abrir SharePoint MV23</h2>
     <p class="muted">Abra este endereço no mesmo navegador e no mesmo perfil em que o V-OPS Beta está aberto.</p>
@@ -72,7 +67,6 @@
     <div class="actions"><a class="btn alt" target="_blank" rel="noopener noreferrer" href="https://modec.sharepoint.com/teams/TT-Jacarepagu-MV23/_layouts/15/listform.aspx?PageType=8&amp;ListId=%7B7DF668AF-10ED-41F0-B197-60DA80BCE846%7D&amp;RootFolder=%2Fteams%2FTT-Jacarepagu-MV23%2FLists%2FStatus%20de%20Voos">Abrir SharePoint MV23</a></div>
     <div class="notice warn"><b>Modo seguro:</b> o assistente apenas mostra os dados fictícios em um painel sobre a página. Ele não preenche campos, não clica em salvar e não envia formulários.</div>
   </section>
-
   <section class="section">
     <h2>Diagnóstico</h2>
     <div class="checks">
@@ -116,7 +110,16 @@
  function status(id,msg,kind){const el=$(id);el.textContent=msg;el.className='status'+(kind?' '+kind:'');}
  function tag(id,msg,good){const el=$(id);el.textContent=msg;el.className='tag'+(good?' good':'');}
  let pingTimer,sendTimer;
- $('ping').addEventListener('click',()=>{tag('check-manager','Verificando…',false);status('ping-status','Procurando V-OPS Assistant…');fire('vops-assistant-ping',{source:'vops-beta-0.1.1'});clearTimeout(pingTimer);pingTimer=setTimeout(()=>{status('ping-status','Nenhuma resposta. Confirme se Tampermonkey está instalado, habilitado e se o script foi instalado.','warn');tag('check-manager','Não detectado',false);},2500);});
+ $('ping').addEventListener('click',()=>{
+  clearTimeout(pingTimer);
+  tag('check-manager','Verificando…',false);
+  status('ping-status','Procurando V-OPS Assistant…');
+  pingTimer=setTimeout(()=>{
+   status('ping-status','Nenhuma resposta. Confirme se Tampermonkey está instalado, habilitado e se o script foi instalado.','warn');
+   tag('check-manager','Não detectado',false);
+  },2500);
+  fire('vops-assistant-ping',{source:'vops-beta-0.1.1'});
+ });
  window.addEventListener('vops-assistant-pong',ev=>{clearTimeout(pingTimer);let d={};try{d=JSON.parse(ev.detail||'{}')}catch(_){}status('ping-status','Assistente ativo · '+(d.manager||'gerenciador detectado')+' · versão '+(d.version||'0.1.1'),'ok');tag('check-manager','Ativo',true);tag('check-bridge','Conectado',true);});
  $('send-demo').addEventListener('click',()=>{
   const payload={schema:'vops-assistant-demo/1',mode:'DEMO',createdAt:Date.now(),expiresAt:Date.now()+15*60*1000,target:{company:'MODEC',unit:'MV23',listId:'7DF668AF-10ED-41F0-B197-60DA80BCE846'},fields:{atendimento:'DEMO-VOPS-0001',dataVoo:'2099-01-01',unidade:'MV23 - FPSP',aeronave:'DEMO-000',modelo:'DADO FICTÍCIO',companhia:'TESTE',vooDe:'00:00',checkin:'00:00',decolagem:'00:00',preposto:'USUÁRIO DE TESTE',observacoes:'DADOS FICTÍCIOS. NÃO ENVIAR.'}};
