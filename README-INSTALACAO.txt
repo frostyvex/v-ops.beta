@@ -1,21 +1,19 @@
-V-OPS Assistant Beta 0.1.8
-==========================
+V-OPS Assistant Beta 0.1.9 — Diagnóstico de execução
+====================================================
 
-Substitua no repositório v-ops.beta:
+Substitua no repositório:
 - index.html -> raiz
 - assistant/vops-assistant.user.js -> pasta assistant
 - assistant/vops-assistant.user.js.txt -> pasta assistant
 
-Correção principal:
-- Substitui a ponte postMessage por uma ponte DOM com MutationObserver.
-- A página e o userscript trocam mensagens por atributos de um elemento DOM oculto.
-- A lógica não depende de event.source nem de eventos CustomEvent entre contextos isolados.
+Esta versão acrescenta um sinal de diagnóstico no DOM:
+- Se o userscript executar, a página identifica o marcador data-vops-userscript-ready.
+- Se o marcador não aparecer, o problema é anterior à comunicação (injeção, permissão, @match ou execução).
+- Se o marcador aparecer mas o ping não responder, o problema está na ponte de mensagens.
 
-Depois do commit:
+Após o commit:
 1. Aguarde o GitHub Pages publicar.
-2. Atualize o script no Tampermonkey pelo endereço:
-   https://frostyvex.github.io/v-ops.beta/assistant/vops-assistant.user.js
-3. Recarregue a página Beta.
-4. Clique em "Verificar assistente".
+2. Atualize o script no Tampermonkey usando o botão de instalação da página.
+3. Recarregue o Beta e clique em "Verificar assistente".
 
-O formulário SharePoint não é salvo nem enviado por esta versão.
+Safari permanece fora desta rodada. Esta versão não preenche nem salva formulários.

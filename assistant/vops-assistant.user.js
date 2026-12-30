@@ -3,7 +3,7 @@
 // @namespace    https://frostyvex.github.io/vops-assistant
 // @updateURL    https://frostyvex.github.io/v-ops.beta/assistant/vops-assistant.user.js
 // @downloadURL  https://frostyvex.github.io/v-ops.beta/assistant/vops-assistant.user.js
-// @version      0.1.8
+// @version      0.1.9
 // @description  Assistente Beta V-OPS MV23: ponte de comunicação multiplataforma, preenchimento e anexo; nunca salva.
 // @match        https://frostyvex.github.io/*
 // @match        https://modec.sharepoint.com/teams/TT-Jacarepagu-MV23/*
@@ -21,7 +21,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '0.1.8';
+  const VERSION = '0.1.9';
   const STORE_KEY = 'vops-assistant-demo-payload-v1';
   const BETA_PAGE = document.querySelector('meta[name="vops-assistant-beta"][content="true"]') !== null || (location.hostname === 'frostyvex.github.io' && /^\/v-ops\.beta(?:\/|$)/i.test(location.pathname));
   const SHAREPOINT_HOST = location.hostname === 'modec.sharepoint.com';
@@ -107,6 +107,18 @@
       if (typeof GM !== 'undefined' && GM.info && GM.info.scriptHandler) return GM.info.scriptHandler;
     } catch (_) {}
     return 'gerenciador de scripts';
+  }
+
+  // Sinal de diagnóstico visível ao DOM da página. Se este atributo não
+  // aparecer no Beta, o userscript não chegou a executar nessa página.
+  if (BETA_PAGE && bridge) {
+    try {
+      bridge.setAttribute('data-vops-userscript-ready', JSON.stringify({
+        version: VERSION,
+        manager: handlerName(),
+        startedAt: Date.now()
+      }));
+    } catch (_) {}
   }
 
   function normalizeListId(value) {
