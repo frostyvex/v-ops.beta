@@ -1,4 +1,4 @@
-# Instalação simplificada — V-OPS Assistant Beta 0.1
+# Instalação simplificada — V-OPS Assistant Beta 0.3.2
 
 ## Android: Tab S9+ / S24+
 
@@ -15,7 +15,7 @@
 2. No iPhone, abra **Ajustes → Apps → Safari → Extensões → Userscripts** e habilite.
 3. Abra o app Userscripts e escolha uma pasta de scripts.
 4. Em Permissões de sites, permita o uso no domínio GitHub Pages do V-OPS Beta e em `modec.sharepoint.com`. Evite conceder acesso mais amplo do que o necessário.
-5. No Safari, abra a página `assistant-beta.html` do Beta.
+5. No Safari, abra a página `assistant-beta.html` do Beta (instalador 0.3.2).
 6. Toque em **Instalar V-OPS Assistant**. Se não aparecer a confirmação automática, abra Userscripts, escolha **New Remote** e cole o endereço copiado pelo botão **Copiar endereço do assistente**.
 7. Volte ao Safari, recarregue `assistant-beta.html` e teste.
 

@@ -1,6 +1,6 @@
 {
   "name": "V-OPS Beta Starter + Assistant",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "type": "github-pages-static-test-site",
   "entry": "index.html",
   "repository_contents_required": [
@@ -13,20 +13,19 @@
     "assistant/README.md"
   ],
   "supported_initial_test": [
+    "Microsoft Edge Windows + Tampermonkey",
     "Firefox Android + Tampermonkey",
-    "Chrome desktop + Tampermonkey",
-    "Opera GX desktop + Tampermonkey",
-    "Firefox desktop + Tampermonkey"
+    "Safari iOS + Userscripts (previous versions tested; 0.3.2 pending)"
   ],
   "not_validated": [
-    "iPhone Safari",
-    "Samsung Internet",
-    "Chrome Android"
+    "Clipboard image read/paste on Safari iOS",
+    "Clipboard image read/paste on Firefox Android",
+    "End-to-end V-OPS → Assistant → SharePoint image transfer"
   ],
   "mode": "DEMO_AND_LIVE_MV23",
   "fills_form": true,
   "submits_form": false,
   "reads_credentials": false,
   "demo_ttl_minutes": 15,
-  "image_transfer": "V-Drops PNG via userscript storage, 15-minute expiry"
+  "image_transfer": "V-Drops direct bridge or clipboard read/paste fallback; userscript storage, 15-minute expiry, attendance-bound"
 }

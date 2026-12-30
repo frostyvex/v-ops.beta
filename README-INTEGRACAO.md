@@ -1,7 +1,8 @@
-# V-OPS Assistant 0.3.1 — integração de imagem V-Drops
+# V-OPS Assistant 0.3.2 — bridge V-Drops e anexo por imagem
 
-Esta versão adiciona recebimento temporário de PNG enviado pelo V-Drops. Na página SharePoint MV23, o usuário escolhe **Anexar imagem recebida do V-Drops**. O userscript não salva o formulário.
-
-O PNG é mantido no armazenamento do gerenciador por até 15 minutos, com limite de 8 MB. Após confirmação do controle de anexos, o item temporário é removido. Se o anexo falhar, o arquivo temporário permanece até expirar para permitir nova tentativa.
-
-A versão anterior 0.3.0 deve ser substituída pelo userscript 0.3.1 em todos os navegadores de teste.
+- Userscript é executado também na página V-OPS hospedada em `frostyvex.github.io`. A detecção usa marcadores DOM do app (`v-drops.js`/manifest), compatível com o contexto isolado do userscript.
+- O bridge DOM recebe pacote LIVE e imagem PNG do V-Drops.
+- O armazenamento temporário da imagem usa Tampermonkey/Userscripts e expira em até 15 minutos.
+- A imagem pode ser encaminhada diretamente do gerador ou colada no V-Drops pela Clipboard API/área de paste.
+- A imagem é vinculada ao identificador interno do atendimento para impedir anexação cruzada.
+- O Assistant nunca clica em Salvar no SharePoint.
