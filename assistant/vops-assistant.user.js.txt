@@ -3,7 +3,7 @@
 // @namespace    https://frostyvex.github.io/vops-assistant
 // @updateURL    https://frostyvex.github.io/v-ops.beta/assistant/vops-assistant.user.js
 // @downloadURL  https://frostyvex.github.io/v-ops.beta/assistant/vops-assistant.user.js
-// @version      0.2.2
+// @version      0.2.4
 // @description  Assistente Beta V-OPS MV23: ponte de comunicação multiplataforma, preenchimento e anexo; nunca salva.
 // @match        https://frostyvex.github.io/*
 // @match        https://modec.sharepoint.com/teams/TT-Jacarepagu-MV23/*
@@ -21,7 +21,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '0.2.2';
+  const VERSION = '0.2.4';
   const STORE_KEY = 'vops-assistant-demo-payload-v1';
   const BETA_PAGE = document.querySelector('meta[name="vops-assistant-beta"][content="true"]') !== null || (location.hostname === 'frostyvex.github.io' && /^\/v-ops\.beta(?:\/|$)/i.test(location.pathname));
   const SHAREPOINT_HOST = location.hostname === 'modec.sharepoint.com';
@@ -69,6 +69,29 @@
     if (/Chrome\//i.test(ua)) return 'Chrome/Chromium';
     if (/Safari\//i.test(ua)) return 'Safari';
     return 'Navegador não identificado';
+  }
+
+  function runtimeDeviceInfo() {
+    const ua = navigator.userAgent || '';
+    const androidVersion = (ua.match(/Android\s+([\d.]+)/i) || [])[1];
+    const iosVersion = (ua.match(/OS\s([\d_]+)\s+like\s+Mac\s+OS\s+X/i) || [])[1];
+    let os = 'Sistema operacional não identificado';
+    if (/Android/i.test(ua)) os = `Android${androidVersion ? ` ${androidVersion}` : ''}`;
+    else if (/iPhone|iPad|iPod/i.test(ua)) os = `iOS/iPadOS${iosVersion ? ` ${iosVersion.replace(/_/g, '.')}` : ''}`;
+    else if (/Windows NT/i.test(ua)) os = 'Windows';
+    else if (/Mac OS X|Macintosh/i.test(ua)) os = 'macOS';
+    else if (/Linux/i.test(ua)) os = 'Linux';
+
+    let formFactor = 'tipo de dispositivo não identificado';
+    if (/iPhone|iPod|Android.*Mobile/i.test(ua)) formFactor = 'celular';
+    else if (/iPad|Tablet|Android(?!.*Mobile)/i.test(ua)) formFactor = 'tablet';
+    else if (/Windows|Macintosh|X11|Linux/i.test(ua)) formFactor = 'computador';
+
+    // Browsers may intentionally hide the exact hardware model. Do not infer it.
+    let model = 'não disponibilizado pelo navegador';
+    const modelMatch = ua.match(/Android[^;)]*;\s*([^;)]+? Build\/[A-Za-z0-9.]+|SM-[A-Z0-9]+)/i);
+    if (modelMatch) model = modelMatch[1].replace(/\s+Build\/.*/, '').trim();
+    return { os, formFactor, model, touchPoints: Number(navigator.maxTouchPoints || 0) };
   }
 
   function formatDiagnosticEntry(entry) {
@@ -356,7 +379,7 @@
       .brand{font-weight:800;font-size:14px}.beta{font-size:10px;border:1px solid #ffffff80;border-radius:999px;padding:3px 7px}
       .body{padding:13px 14px;max-height:calc(100vh - 62px);overflow:auto}.warning{background:#513d1d;color:#ffe5b5;border:1px solid #97713a;padding:8px 9px;border-radius:9px;font-weight:800;font-size:11px;letter-spacing:.02em}
       .muted{color:#d1c6e1;font-size:11px;margin:8px 0}.rows{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}.item{background:#342747;border:1px solid #514064;border-radius:8px;padding:7px;min-width:0}.k{color:#c0afd9;font-size:10px}.v{font-weight:700;overflow-wrap:anywhere;font-size:12px;margin-top:2px}
-      .result{margin-top:10px;background:#173b32;color:#c7f6e8;border-radius:8px;padding:8px;font-size:11px}.actions{display:flex;gap:8px;margin-top:10px}.btn{border:0;border-radius:9px;padding:9px 11px;font-weight:800;cursor:pointer;font-size:12px}.btn:disabled{opacity:.55;cursor:wait}.fill{background:#65DCC0;color:#211A2E;width:100%}.attach{background:#a78bfa;color:#211A2E;width:100%}.secondary{background:#493c59;color:#fff;width:100%}.hint{font-size:10px;color:#cfc4dc;line-height:1.45;margin-top:7px}.clear{background:#A78BFA;color:#211A2E}.close{background:#493c59;color:#fff}.fill-result{margin-top:8px;background:#30233e;border:1px solid #514064;border-radius:8px;padding:8px;color:#e8def6;font-size:11px;line-height:1.45}.empty{padding:14px;color:#e1d9ec}.hidden{display:none!important}
+      .result{margin-top:10px;background:#173b32;color:#c7f6e8;border-radius:8px;padding:8px;font-size:11px}.actions{display:flex;gap:8px;margin-top:10px}.btn{border:0;border-radius:9px;padding:9px 11px;font-weight:800;cursor:pointer;font-size:12px}.btn:disabled{opacity:.55;cursor:wait}.fill{background:#65DCC0;color:#211A2E;width:100%}.attach{background:#a78bfa;color:#211A2E;width:100%}.secondary{background:#493c59;color:#fff;width:100%}.hint{font-size:10px;color:#cfc4dc;line-height:1.45;margin-top:7px}.clear{background:#A78BFA;color:#211A2E}.close{background:#493c59;color:#fff}.fill-result{margin-top:8px;background:#30233e;border:1px solid #514064;border-radius:8px;padding:8px;color:#e8def6;font-size:11px;line-height:1.45}.preflight{margin-top:8px;border:1px solid #514064;border-radius:8px;padding:9px;font-size:11px;line-height:1.5;white-space:pre-line;color:#e8def6;background:#241c30}.preflight-ready{border-color:#65DCC0;background:#173b32;color:#c7f6e8}.preflight-blocked{border-color:#d9a441;background:#3b2d18;color:#ffe3a8}.empty{padding:14px;color:#e1d9ec}.hidden{display:none!important}
       .diag{margin-top:10px;border:1px solid #514064;border-radius:9px;background:#191322;padding:8px}.diag-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:800;font-size:11px}.diag-count{color:#c0afd9;font-weight:500}.diag-log{margin:7px 0 0;max-height:135px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:10px/1.45 ui-monospace,Consolas,monospace;color:#ddd2eb}.diag-actions{display:flex;gap:6px;margin-top:7px}.diag-actions .btn{flex:1;font-size:10px;padding:7px 5px}
     </style>
     <div class="panel" role="status" aria-live="polite">
@@ -1083,10 +1106,206 @@
     });
   }
 
+  const REQUIRED_SHAREPOINT_FIELDS = [
+    'Preposto Responsável 1',
+    'Data e Horário do Voo',
+    'Tipo do Voo',
+    'Aeronave',
+    'Nº Atendimento do Voo',
+    'Cia Aérea',
+    'Tipo de Aeronave e Modelo',
+    'Troca de Passageiros',
+    'Malote?',
+    'Descrição do Malote',
+    'No Show?',
+    'Descrição do No Show',
+    'Material?',
+    'Descrição do Material',
+    'Desembarque',
+    'Horário Decolagem',
+    'Horário Pouso',
+    'Observações'
+  ];
+
+  function readFieldValue(control) {
+    if (!control) return '';
+    if (control.tagName === 'SELECT') {
+      const option = control.selectedOptions && control.selectedOptions[0];
+      return String(option?.textContent || control.value || '').trim();
+    }
+    if (control.isContentEditable) return String(control.textContent || '').trim();
+    return String(
+      control.value ||
+      control.getAttribute('aria-valuetext') ||
+      control.getAttribute('data-value') ||
+      control.innerText ||
+      control.textContent ||
+      ''
+    ).trim();
+  }
+
+  function isPlaceholderFieldValue(value) {
+    const normalized = normalizeLabel(value);
+    return !normalized ||
+      /^(—|-|select|select an option|choose|choose an option|selecione|selecione uma opcao|escolha|enter a date|enter value here|digite|selecione\.\.\.)$/.test(normalized);
+  }
+
+  function genericFieldValidationState(control, labelText) {
+    const state = control ? peoplePickerValidationState(control, labelText) : {
+      ariaInvalid: false, valueMissing: false, describedError: false,
+      nearbyError: false, errorVisible: false
+    };
+    const invalid = Boolean(control && (
+      control.getAttribute('aria-invalid') === 'true' ||
+      (control.validity && control.validity.valid === false)
+    ));
+    return { ...state, errorVisible: state.errorVisible || invalid };
+  }
+
+  function detectAttachmentOnForm() {
+    const fileInput = findAttachmentInput();
+    const selectedFiles = fileInput && fileInput.files ? Array.from(fileInput.files) : [];
+    if (selectedFiles.length) {
+      return { present: true, source: 'controle de anexos', count: selectedFiles.length };
+    }
+
+    // Fallback para formulários SharePoint que limpam input.files depois de
+    // converter o arquivo em item visual na lista Attachments.
+    const bodyText = String(document.body?.innerText || '');
+    const attachmentIndex = Math.max(
+      bodyText.toLowerCase().lastIndexOf('attachments'),
+      bodyText.toLowerCase().lastIndexOf('anexos')
+    );
+    if (attachmentIndex >= 0) {
+      const attachmentArea = bodyText.slice(attachmentIndex, attachmentIndex + 1800);
+      const hasImageName = /\.(png|jpe?g|webp)\b/i.test(attachmentArea);
+      if (hasImageName) return { present: true, source: 'nome de imagem visível em Attachments', count: 1 };
+    }
+    return { present: false, source: 'nenhum arquivo detectado', count: 0 };
+  }
+
+  async function validateFormBeforeSave() {
+    diagnostic('INFO', 'CONFERÊNCIA FINAL', 'Usuário iniciou a conferência dos campos antes de salvar.');
+    await wait(180);
+
+    const checks = [];
+    const blockers = [];
+    const warnings = [];
+
+    for (const label of REQUIRED_SHAREPOINT_FIELDS) {
+      const control = getLabelledControl(label);
+      if (!control) {
+        const item = { label, status: 'missing-control', message: 'Controle não localizado no formulário.' };
+        checks.push(item);
+        blockers.push(item);
+        diagnostic('ERROR', 'CONFERÊNCIA', `Controle obrigatório não localizado: ${label}.`);
+        continue;
+      }
+
+      const value = readFieldValue(control);
+      const empty = isPlaceholderFieldValue(value);
+      const validation = genericFieldValidationState(control, label);
+
+      if (empty || validation.errorVisible) {
+        const reason = empty
+          ? 'Campo vazio ou ainda na opção padrão.'
+          : 'SharePoint ainda indica erro de validação.';
+        const item = { label, status: 'pending', message: reason };
+        checks.push(item);
+        blockers.push(item);
+        diagnostic('ERROR', 'CONFERÊNCIA', `Pendência no campo obrigatório: ${label}.`, {
+          empty, ariaInvalid: validation.ariaInvalid,
+          valueMissing: validation.valueMissing,
+          validationErrorVisible: validation.errorVisible
+        });
+      } else {
+        const item = { label, status: 'ok', message: 'Preenchido e sem erro visível.' };
+        checks.push(item);
+      }
+    }
+
+    const desembarqueControl = getLabelledControl('Desembarque');
+    const desembarqueValue = readFieldValue(desembarqueControl);
+    const attachment = detectAttachmentOnForm();
+
+    if (/anexad/i.test(desembarqueValue) && !attachment.present) {
+      const item = {
+        label: 'Anexo do desembarque',
+        status: 'warning',
+        message: 'O campo Desembarque indica que há anexo, mas nenhum arquivo foi detectado em Attachments.'
+      };
+      warnings.push(item);
+      diagnostic('WARN', 'CONFERÊNCIA', item.message);
+    } else if (attachment.present) {
+      diagnostic('SUCCESS', 'CONFERÊNCIA', 'Arquivo de imagem detectado na área Attachments.', {
+        source: attachment.source, count: attachment.count
+      });
+    }
+
+    // Voo Transferido? é opcional no formulário; sua ausência não bloqueia a revisão.
+    const transferControl = getLabelledControl('Voo Transferido?');
+    if (transferControl && isPlaceholderFieldValue(readFieldValue(transferControl))) {
+      warnings.push({
+        label: 'Voo Transferido?',
+        status: 'warning',
+        message: 'Campo opcional sem seleção; confirme se deve permanecer assim.'
+      });
+      diagnostic('WARN', 'CONFERÊNCIA', 'Campo opcional Voo Transferido? está sem seleção.');
+    }
+
+    const passed = checks.filter(item => item.status === 'ok').length;
+    const result = {
+      ready: blockers.length === 0 && warnings.length === 0,
+      passed,
+      total: REQUIRED_SHAREPOINT_FIELDS.length,
+      blockers,
+      warnings,
+      checks,
+      attachment
+    };
+
+    if (result.ready) {
+      diagnostic('SUCCESS', 'CONFERÊNCIA FINAL', `Conferência concluída: ${passed}/${REQUIRED_SHAREPOINT_FIELDS.length} campos obrigatórios preenchidos, sem pendências detectadas.`);
+    } else {
+      diagnostic('WARN', 'CONFERÊNCIA FINAL', `Conferência concluída com ${blockers.length} pendência(s) e ${warnings.length} atenção(ões).`, {
+        passed, total: REQUIRED_SHAREPOINT_FIELDS.length,
+        blockers: blockers.length, warnings: warnings.length
+      });
+    }
+    return result;
+  }
+
+  function renderPreflightResult(output, result) {
+    const lines = [];
+    lines.push(result.ready
+      ? `PRONTO PARA REVISÃO FINAL: ${result.passed}/${result.total} campos obrigatórios sem pendências detectadas.`
+      : `NÃO PRONTO: ${result.passed}/${result.total} campos obrigatórios sem pendências.`);
+    if (result.blockers.length) {
+      lines.push('', 'PENDÊNCIAS OBRIGATÓRIAS:');
+      result.blockers.forEach(item => lines.push(`• ${item.label}: ${item.message}`));
+    }
+    if (result.warnings.length) {
+      lines.push('', 'ATENÇÕES:');
+      result.warnings.forEach(item => lines.push(`• ${item.label}: ${item.message}`));
+    }
+    if (result.ready) {
+      lines.push('', 'Confira visualmente os dados e os anexos. O botão Salvar continua manual.');
+    } else {
+      lines.push('', 'Corrija os itens indicados e execute a conferência novamente. Nada foi salvo.');
+    }
+    output.textContent = lines.join('\n');
+    output.classList.remove('preflight-ready', 'preflight-blocked');
+    output.classList.add(result.ready ? 'preflight-ready' : 'preflight-blocked');
+  }
+
   function diagnosticText() {
     const header = [
       `V-OPS Assistant ${VERSION}`,
       `Navegador: ${runtimeBrowser()}`,
+      `Dispositivo: ${runtimeDeviceInfo().formFactor}`,
+      `Sistema operacional: ${runtimeDeviceInfo().os}`,
+      `Modelo do dispositivo: ${runtimeDeviceInfo().model}`,
+      `Pontos de toque: ${runtimeDeviceInfo().touchPoints}`,
       `Plataforma: ${navigator.platform || 'indisponível'}`,
       `User-Agent: ${navigator.userAgent || 'indisponível'}`,
       `Página: ${location.hostname}${location.pathname}`,
@@ -1180,18 +1399,15 @@
       <div class="rows">${rows}</div>
       <div class="result">${match ? '✓ Comunicação V-OPS → assistente → SharePoint confirmada.' : '⚠ Confira se abriu a lista MV23 correta.'}<br>O preenchimento e o anexo só acontecem quando você clicar nos botões. O assistente nunca clica em Salvar.</div>
       <div class="actions"><button class="btn fill" id="fill" ${match ? '' : 'disabled'}>Preencher campos obrigatórios</button></div>
-      <div class="fill-result" id="fill-result">Pronto para preencher os 19 campos mapeados. A seleção de pessoa depende de uma correspondência no diretório MODEC.</div>
+      <div class="fill-result" id="fill-result">Pronto para preencher os 19 campos mapeados. Depois execute a conferência final.</div>
+      <div class="actions"><button class="btn secondary" id="preflight" ${match ? '' : 'disabled'}>Conferir formulário antes de salvar</button></div>
+      <div class="preflight" id="preflight-result">A conferência verifica os 18 campos obrigatórios, mensagens de validação e a consistência do anexo de desembarque. Não salva o formulário.</div>
       <div class="actions"><button class="btn attach" id="pick-image" ${match ? '' : 'disabled'}>Selecionar print do aparelho/computador e recortar</button></div>
       ${captureAction}
       <div class="hint">${captureHint} O arquivo é encaminhado ao controle Attachments desta lista; o item continua sem ser salvo.</div>
       <div class="actions"><button class="btn secondary hidden" id="retry-attach">Tentar anexar print preparado</button></div>
       <div class="actions"><button class="btn secondary hidden" id="download-prepared">Baixar PNG para anexar manualmente</button></div>
       <div class="fill-result" id="attach-result">Nenhum print anexado nesta sessão.</div>
-      <section class="diag" aria-label="Diagnóstico do V-OPS Assistant">
-        <div class="diag-head"><span>Log de diagnóstico</span><span class="diag-count" id="diag-count">0 eventos</span></div>
-        <pre class="diag-log" id="diag-output">Inicializando diagnóstico…</pre>
-        <div class="diag-actions"><button class="btn secondary" id="copy-log">Copiar log</button><button class="btn secondary" id="clear-log">Limpar log</button></div>
-      </section>
       <section class="diag" aria-label="Diagnóstico do V-OPS Assistant">
         <div class="diag-head"><span>Log de diagnóstico</span><span class="diag-count" id="diag-count">0 eventos</span></div>
         <pre class="diag-log" id="diag-output">Inicializando diagnóstico…</pre>
@@ -1224,6 +1440,29 @@
         button.disabled = false;
       }
     });
+
+    const preflightButton = root.getElementById('preflight');
+    const preflightOutput = root.getElementById('preflight-result');
+    if (preflightButton && preflightOutput) {
+      preflightButton.addEventListener('click', async () => {
+        preflightButton.disabled = true;
+        preflightButton.textContent = 'Conferindo formulário…';
+        preflightOutput.textContent = 'Verificando campos obrigatórios, alertas do SharePoint e anexos…';
+        try {
+          const result = await validateFormBeforeSave();
+          renderPreflightResult(preflightOutput, result);
+          preflightButton.textContent = result.ready ? 'Conferência concluída · pronto para revisar' : 'Conferência concluída · corrigir pendências';
+        } catch (error) {
+          diagnostic('ERROR', 'CONFERÊNCIA FINAL', 'Falha inesperada durante a conferência.', { error: errorText(error) });
+          preflightOutput.textContent = `Não foi possível concluir a conferência: ${errorText(error)}. Nenhum salvamento foi realizado.`;
+          preflightOutput.classList.remove('preflight-ready');
+          preflightOutput.classList.add('preflight-blocked');
+          preflightButton.textContent = 'Tentar conferência novamente';
+        } finally {
+          preflightButton.disabled = false;
+        }
+      });
+    }
 
     const attachOutput = root.getElementById('attach-result');
     const retryButton = root.getElementById('retry-attach');
