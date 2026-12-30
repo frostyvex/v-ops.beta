@@ -1,39 +1,21 @@
-V-OPS Assistant Beta 0.2.0 — Painel de diagnóstico
-=====================================================
+V-OPS Assistant Beta 0.2.1 — Correção do People Picker
+=========================================================
 
-ARQUIVOS PARA SUBSTITUIR NO REPOSITÓRIO v-ops.beta
+Substitua no repositório Beta:
+- index.html
+- assistant/vops-assistant.user.js
+- assistant/vops-assistant.user.js.txt
 
-1. index.html                              -> raiz do repositório
-2. assistant/vops-assistant.user.js        -> pasta assistant
-3. assistant/vops-assistant.user.js.txt    -> pasta assistant
+CORREÇÃO
+Depois de escolher a sugestão correspondente do diretório MODEC no campo
+"Preposto Responsável 1", o script agora executa um ciclo de foco/saída
+(focus -> blur/focusout), aguarda a atualização assíncrona do SharePoint e
+registra o resultado no log de diagnóstico.
 
-NOVIDADES DA 0.2.0
-- Log visível na página Beta e no painel sobre o SharePoint.
-- Registra início do userscript, versão, navegador e comunicação.
-- Registra leitura/armazenamento do pacote DEMO.
-- Registra campos preenchidos, listas selecionadas e itens que exigem revisão.
-- Registra seleção, recorte, transferência e falha de anexos.
-- Captura erros JavaScript e rejeições não tratadas.
-- Botão "Copiar log" para enviar o relatório ao suporte.
+O script não seleciona a primeira sugestão automaticamente: exige correspondência
+com o nome esperado. Não clica em Salvar e não envia o formulário.
 
-PRIVACIDADE DO LOG
-- Não registra valores digitados nos campos do voo.
-- Registra rótulos de campos, etapas, quantidades e mensagens técnicas de erro.
-- Não registra cookies, tokens ou credenciais.
-
-PUBLICAÇÃO
-1. Substitua os três arquivos mantendo exatamente os caminhos acima.
-2. Faça Commit changes no GitHub.
-3. Aguarde a publicação do GitHub Pages.
-4. Abra o Beta e atualize a instalação do userscript no Tampermonkey.
-5. Recarregue o Beta/SharePoint.
-
-TESTE
-- Primeiro Edge no PC.
-- Depois Firefox no S24+.
-- Em caso de erro, clique em "Copiar log" e envie o conteúdo.
-
-SEGURANÇA
-- O assistente não clica em Salvar.
-- O assistente não submete o formulário.
-- Os dados DEMO continuam fictícios e expiram em 15 minutos.
+VALIDAÇÃO
+- Sintaxe JavaScript validada com Node.js.
+- O comportamento precisa ser confirmado em um formulário de teste no Edge e Firefox.
+- Se a validação continuar aparecendo, copie o log do painel no SharePoint.
