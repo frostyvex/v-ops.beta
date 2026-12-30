@@ -1,4 +1,4 @@
-V-OPS Assistant Beta 0.2.4 — Conferência final antes de salvar
+V-OPS Assistant Beta 0.2.5 — Conferência final antes de salvar
 ================================================================
 
 ARQUIVOS PARA SUBSTITUIR NO REPOSITÓRIO v-ops.beta
@@ -34,4 +34,9 @@ Preencha, anexe o print, clique em "Conferir formulário antes de salvar".
 Se houver pendência, copie o log de diagnóstico e envie.
 
 
-Novidade 0.2.4: o log inclui identificação estimada do tipo de dispositivo e sistema operacional. O modelo exato só aparece quando o navegador o disponibiliza; Firefox pode ocultá-lo.
+Novidade 0.2.5: o log inclui identificação estimada do tipo de dispositivo e sistema operacional. O modelo exato só aparece quando o navegador o disponibiliza; Firefox pode ocultá-lo.
+
+NOVIDADE 0.2.5
+O botão Ocultar agora recolhe o painel sem removê-lo da página. Um botão
+compacto Reexibir permanece disponível no canto inferior direito, tanto no
+computador quanto no celular. Clicar nele restaura o painel completo.
