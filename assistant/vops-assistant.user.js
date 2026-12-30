@@ -3,8 +3,8 @@
 // @namespace    https://frostyvex.github.io/vops-assistant
 // @updateURL    https://frostyvex.github.io/v-ops.beta/assistant/vops-assistant.user.js
 // @downloadURL  https://frostyvex.github.io/v-ops.beta/assistant/vops-assistant.user.js
-// @version      0.1.5
-// @description  Assistente Beta V-OPS MV23: preenchimento de campos e anexo de print com fluxo adaptado a PC e celular; nunca salva.
+// @version      0.1.6
+// @description  Assistente Beta V-OPS MV23: ponte de comunicação multiplataforma, preenchimento e anexo; nunca salva.
 // @match        https://frostyvex.github.io/*
 // @match        https://modec.sharepoint.com/teams/TT-Jacarepagu-MV23/*
 // @run-at       document-idle
@@ -21,9 +21,9 @@
 (function () {
   'use strict';
 
-  const VERSION = '0.1.5';
+  const VERSION = '0.1.6';
   const STORE_KEY = 'vops-assistant-demo-payload-v1';
-  const BETA_PAGE = document.querySelector('meta[name="vops-assistant-beta"][content="true"]') !== null;
+  const BETA_PAGE = document.querySelector('meta[name="vops-assistant-beta"][content="true"]') !== null || (location.hostname === 'frostyvex.github.io' && /^\/v-ops\.beta(?:\/|$)/i.test(location.pathname));
   const SHAREPOINT_HOST = location.hostname === 'modec.sharepoint.com';
   const MV23_LIST_ID = '7DF668AF-10ED-41F0-B197-60DA80BCE846';
   const MAX_AGE_MS = 15 * 60 * 1000;
@@ -46,8 +46,21 @@
     throw new Error('Armazenamento do gerenciador indisponível.');
   }
 
+  // Ponte explícita por postMessage: evita depender de CustomEvent entre
+  // o contexto isolado do userscript e o contexto da página (Firefox Android).
   function emit(name, detail) {
-    try { window.dispatchEvent(new CustomEvent(name, { detail: JSON.stringify(detail || {}) })); } catch (_) {}
+    try {
+      window.postMessage({ __vopsAssistantBridge: 'v1', name, detail: detail || {} }, location.origin);
+    } catch (_) {}
+  }
+
+  function listen(name, callback) {
+    window.addEventListener('message', event => {
+      if (event.source !== window || event.origin !== location.origin) return;
+      const data = event.data;
+      if (!data || data.__vopsAssistantBridge !== 'v1' || data.name !== name) return;
+      callback({ detail: JSON.stringify(data.detail || {}) });
+    });
   }
 
   function parseDetail(event) {
@@ -107,11 +120,11 @@
   }
 
   if (BETA_PAGE) {
-    window.addEventListener('vops-assistant-ping', () => {
+    listen('vops-assistant-ping', () => {
       emit('vops-assistant-pong', { ok: true, version: VERSION, manager: handlerName() });
     });
 
-    window.addEventListener('vops-assistant-send-demo', async event => {
+    listen('vops-assistant-send-demo', async event => {
       const payload = parseDetail(event);
       if (payload.schema !== 'vops-assistant-demo/1' || payload.mode !== 'DEMO') {
         emit('vops-assistant-demo-saved', { ok: false, error: 'Somente pacotes DEMO são aceitos nesta versão.' });
@@ -160,7 +173,7 @@
       }
     });
 
-    window.addEventListener('vops-assistant-clear-demo', async () => {
+    listen('vops-assistant-clear-demo', async () => {
       try {
         await gmDelete(STORE_KEY);
         emit('vops-assistant-demo-cleared', { ok: true });

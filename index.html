@@ -20,7 +20,7 @@
 <main class="wrap">
   <header class="hero">
     <div class="brand"><div class="mark">V</div><div><h1>V-OPS Assistant</h1><div class="sub">FLIGHT &amp; GROUND OPERATIONS</div></div></div>
-    <div class="pill">BETA 0.1.5 · LABORATÓRIO DE TESTES</div>
+    <div class="pill">BETA 0.1.6 · LABORATÓRIO DE TESTES</div>
     <p style="margin:17px 0 0;color:#f0eafd">Esta é a primeira página do repositório Beta. Ela testa a comunicação entre o V-OPS e o complemento do navegador. Não altera nem envia formulários.</p>
   </header>
   <section class="section">
@@ -76,7 +76,7 @@
       <div class="check"><span>Destino MV23</span><span class="tag good">Configurado</span></div>
     </div>
   </section>
-  <footer>V-OPS Assistant Beta 0.1.5 · Nenhuma credencial é solicitada ou armazenada.</footer>
+  <footer>V-OPS Assistant Beta 0.1.6 · Nenhuma credencial é solicitada ou armazenada.</footer>
 </main>
 <script>
 (function(){
@@ -135,7 +135,8 @@
  $('device-summary').textContent=title+' identificado.';
  $('platform-help').textContent=body;
  actions.forEach(([label,url])=>{const a=document.createElement('a');a.className='btn alt';a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=label;$('platform-actions').appendChild(a)});
- function fire(name,detail){window.dispatchEvent(new CustomEvent(name,{detail:JSON.stringify(detail||{})}));}
+ function fire(name,detail){window.postMessage({__vopsAssistantBridge:'v1',name,detail:detail||{}},location.origin);}
+ function onAssistant(name,callback){window.addEventListener('message',ev=>{if(ev.source!==window||ev.origin!==location.origin)return;const d=ev.data;if(!d||d.__vopsAssistantBridge!=='v1'||d.name!==name)return;callback({detail:JSON.stringify(d.detail||{})});});}
  function status(id,msg,kind){const el=$(id);el.textContent=msg;el.className='status'+(kind?' '+kind:'');}
  function tag(id,msg,good){const el=$(id);el.textContent=msg;el.className='tag'+(good?' good':'');}
  let pingTimer,sendTimer;
@@ -147,16 +148,16 @@
    status('ping-status','Nenhuma resposta. Confirme se Tampermonkey está instalado, habilitado e se o script foi instalado.','warn');
    tag('check-manager','Não detectado',false);
   },2500);
-  fire('vops-assistant-ping',{source:'vops-beta-0.1.5'});
+  fire('vops-assistant-ping',{source:'vops-beta-0.1.6'});
  });
- window.addEventListener('vops-assistant-pong',ev=>{clearTimeout(pingTimer);let d={};try{d=JSON.parse(ev.detail||'{}')}catch(_){}status('ping-status','Assistente ativo · '+(d.manager||'gerenciador detectado')+' · versão '+(d.version||'0.1.5'),'ok');tag('check-manager','Ativo',true);tag('check-bridge','Conectado',true);});
+ onAssistant('vops-assistant-pong',ev=>{clearTimeout(pingTimer);let d={};try{d=JSON.parse(ev.detail||'{}')}catch(_){}status('ping-status','Assistente ativo · '+(d.manager||'gerenciador detectado')+' · versão '+(d.version||'0.1.5'),'ok');tag('check-manager','Ativo',true);tag('check-bridge','Conectado',true);});
  $('send-demo').addEventListener('click',()=>{
   const payload={schema:'vops-assistant-demo/1',mode:'DEMO',createdAt:Date.now(),expiresAt:Date.now()+15*60*1000,target:{company:'MODEC',unit:'MV23',listId:'7DF668AF-10ED-41F0-B197-60DA80BCE846'},fields:{atendimento:'DEMO-VOPS-0001',dataVoo:'2099-01-01T00:00',tipoVoo:'Regular',unidade:'MV23 - FPSP',aeronave:'DEMO-000',modelo:'DADO FICTÍCIO',companhia:'TESTE',troca:'0 x 0',malote:'Não',descMalote:'Não se aplica - teste fictício.',noShow:'Não',descNoShow:'Não se aplica - teste fictício.',material:'Não',descMaterial:'Não se aplica - teste fictício.',decolagem:'2099-01-01T00:00',pouso:'2099-01-01T02:40',preposto:'USUÁRIO DE TESTE',observacoes:'DADOS FICTÍCIOS. NÃO ENVIAR.',transferido:'Não',desembarque:'Aguardando print DEMO'}};
   status('send-status','Enviando dados fictícios ao assistente…');fire('vops-assistant-send-demo',payload);clearTimeout(sendTimer);sendTimer=setTimeout(()=>status('send-status','Sem confirmação. Verifique se o assistente está ativo.','warn'),2500);
  });
- window.addEventListener('vops-assistant-demo-saved',ev=>{clearTimeout(sendTimer);let d={};try{d=JSON.parse(ev.detail||'{}')}catch(_){}if(d.ok){status('send-status','Pacote DEMO armazenado neste navegador. Agora abra o SharePoint MV23.','ok');tag('check-payload','Armazenado',true);}else status('send-status','Não foi possível armazenar o pacote: '+(d.error||'erro desconhecido'),'err');});
- $('clear-demo').addEventListener('click',()=>{fire('vops-assistant-clear-demo',{source:'vops-beta-0.1.5'});status('send-status','Pedido de limpeza enviado.');tag('check-payload','Limpeza solicitada',false);});
- window.addEventListener('vops-assistant-demo-cleared',()=>{status('send-status','Pacote fictício removido.','ok');tag('check-payload','Limpo',true);});
+ onAssistant('vops-assistant-demo-saved',ev=>{clearTimeout(sendTimer);let d={};try{d=JSON.parse(ev.detail||'{}')}catch(_){}if(d.ok){status('send-status','Pacote DEMO armazenado neste navegador. Agora abra o SharePoint MV23.','ok');tag('check-payload','Armazenado',true);}else status('send-status','Não foi possível armazenar o pacote: '+(d.error||'erro desconhecido'),'err');});
+ $('clear-demo').addEventListener('click',()=>{fire('vops-assistant-clear-demo',{source:'vops-beta-0.1.6'});status('send-status','Pedido de limpeza enviado.');tag('check-payload','Limpeza solicitada',false);});
+ onAssistant('vops-assistant-demo-cleared',()=>{status('send-status','Pacote fictício removido.','ok');tag('check-payload','Limpo',true);});
 })();
 </script>
 </body></html>
