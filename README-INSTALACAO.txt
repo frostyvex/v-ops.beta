@@ -1,19 +1,39 @@
-V-OPS Assistant Beta 0.1.9 — Diagnóstico de execução
-====================================================
+V-OPS Assistant Beta 0.2.0 — Painel de diagnóstico
+=====================================================
 
-Substitua no repositório:
-- index.html -> raiz
-- assistant/vops-assistant.user.js -> pasta assistant
-- assistant/vops-assistant.user.js.txt -> pasta assistant
+ARQUIVOS PARA SUBSTITUIR NO REPOSITÓRIO v-ops.beta
 
-Esta versão acrescenta um sinal de diagnóstico no DOM:
-- Se o userscript executar, a página identifica o marcador data-vops-userscript-ready.
-- Se o marcador não aparecer, o problema é anterior à comunicação (injeção, permissão, @match ou execução).
-- Se o marcador aparecer mas o ping não responder, o problema está na ponte de mensagens.
+1. index.html                              -> raiz do repositório
+2. assistant/vops-assistant.user.js        -> pasta assistant
+3. assistant/vops-assistant.user.js.txt    -> pasta assistant
 
-Após o commit:
-1. Aguarde o GitHub Pages publicar.
-2. Atualize o script no Tampermonkey usando o botão de instalação da página.
-3. Recarregue o Beta e clique em "Verificar assistente".
+NOVIDADES DA 0.2.0
+- Log visível na página Beta e no painel sobre o SharePoint.
+- Registra início do userscript, versão, navegador e comunicação.
+- Registra leitura/armazenamento do pacote DEMO.
+- Registra campos preenchidos, listas selecionadas e itens que exigem revisão.
+- Registra seleção, recorte, transferência e falha de anexos.
+- Captura erros JavaScript e rejeições não tratadas.
+- Botão "Copiar log" para enviar o relatório ao suporte.
 
-Safari permanece fora desta rodada. Esta versão não preenche nem salva formulários.
+PRIVACIDADE DO LOG
+- Não registra valores digitados nos campos do voo.
+- Registra rótulos de campos, etapas, quantidades e mensagens técnicas de erro.
+- Não registra cookies, tokens ou credenciais.
+
+PUBLICAÇÃO
+1. Substitua os três arquivos mantendo exatamente os caminhos acima.
+2. Faça Commit changes no GitHub.
+3. Aguarde a publicação do GitHub Pages.
+4. Abra o Beta e atualize a instalação do userscript no Tampermonkey.
+5. Recarregue o Beta/SharePoint.
+
+TESTE
+- Primeiro Edge no PC.
+- Depois Firefox no S24+.
+- Em caso de erro, clique em "Copiar log" e envie o conteúdo.
+
+SEGURANÇA
+- O assistente não clica em Salvar.
+- O assistente não submete o formulário.
+- Os dados DEMO continuam fictícios e expiram em 15 minutos.

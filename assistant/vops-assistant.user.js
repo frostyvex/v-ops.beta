@@ -3,7 +3,7 @@
 // @namespace    https://frostyvex.github.io/vops-assistant
 // @updateURL    https://frostyvex.github.io/v-ops.beta/assistant/vops-assistant.user.js
 // @downloadURL  https://frostyvex.github.io/v-ops.beta/assistant/vops-assistant.user.js
-// @version      0.1.9
+// @version      0.2.0
 // @description  Assistente Beta V-OPS MV23: ponte de comunicação multiplataforma, preenchimento e anexo; nunca salva.
 // @match        https://frostyvex.github.io/*
 // @match        https://modec.sharepoint.com/teams/TT-Jacarepagu-MV23/*
@@ -21,12 +21,76 @@
 (function () {
   'use strict';
 
-  const VERSION = '0.1.9';
+  const VERSION = '0.2.0';
   const STORE_KEY = 'vops-assistant-demo-payload-v1';
   const BETA_PAGE = document.querySelector('meta[name="vops-assistant-beta"][content="true"]') !== null || (location.hostname === 'frostyvex.github.io' && /^\/v-ops\.beta(?:\/|$)/i.test(location.pathname));
   const SHAREPOINT_HOST = location.hostname === 'modec.sharepoint.com';
   const MV23_LIST_ID = '7DF668AF-10ED-41F0-B197-60DA80BCE846';
   const MAX_AGE_MS = 15 * 60 * 1000;
+  const diagnosticLog = [];
+  let diagnosticRender = null;
+  let diagnosticSequence = 0;
+
+  function diagnostic(level, stage, message, details) {
+    const entry = {
+      id: `${Date.now()}-${++diagnosticSequence}`,
+      time: new Date().toISOString(),
+      level: String(level || 'INFO').toUpperCase(),
+      stage: String(stage || 'GERAL'),
+      message: String(message || ''),
+      details: details && typeof details === 'object' ? details : undefined
+    };
+    diagnosticLog.push(entry);
+    if (diagnosticLog.length > 120) diagnosticLog.splice(0, diagnosticLog.length - 120);
+
+    // Na página Beta, expõe somente dados técnicos e mensagens sem valores de campos.
+    if (BETA_PAGE && typeof bridge !== 'undefined' && bridge) {
+      try {
+        bridge.setAttribute('data-vops-diagnostics', JSON.stringify(diagnosticLog.slice(-80)));
+      } catch (_) {}
+    }
+    if (typeof diagnosticRender === 'function') {
+      try { diagnosticRender(); } catch (_) {}
+    }
+    return entry;
+  }
+
+  function errorText(error) {
+    if (!error) return 'Erro desconhecido';
+    const name = error.name ? `${error.name}: ` : '';
+    return `${name}${error.message || String(error)}`.slice(0, 700);
+  }
+
+  function runtimeBrowser() {
+    const ua = navigator.userAgent || '';
+    if (/EdgA|EdgiOS|Edg\//i.test(ua)) return 'Microsoft Edge';
+    if (/Firefox\//i.test(ua)) return 'Firefox';
+    if (/OPR\//i.test(ua)) return 'Opera';
+    if (/Chrome\//i.test(ua)) return 'Chrome/Chromium';
+    if (/Safari\//i.test(ua)) return 'Safari';
+    return 'Navegador não identificado';
+  }
+
+  function formatDiagnosticEntry(entry) {
+    const stamp = entry.time ? new Date(entry.time).toLocaleTimeString() : '--:--:--';
+    const details = entry.details ? ` | ${JSON.stringify(entry.details)}` : '';
+    return `[${stamp}] [${entry.level}] [${entry.stage}] ${entry.message}${details}`;
+  }
+
+  async function copyDiagnosticText(text) {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      await navigator.clipboard.writeText(text);
+      return;
+    }
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;';
+    document.body.appendChild(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    area.remove();
+    if (!ok) throw new Error('O navegador não permitiu copiar automaticamente. Selecione o texto do log manualmente.');
+  }
 
   async function gmGet(key, fallback) {
     if (typeof GM_getValue === 'function') return GM_getValue(key, fallback);
@@ -165,17 +229,25 @@
   }
 
   if (BETA_PAGE) {
+    diagnostic('INFO', 'INICIALIZAÇÃO', 'Userscript executado na página Beta.', {
+      version: VERSION, manager: handlerName(), browser: runtimeBrowser()
+    });
     listen('vops-assistant-ping', () => {
+      diagnostic('INFO', 'COMUNICAÇÃO', 'Pedido de verificação recebido da página Beta.');
       emit('vops-assistant-pong', { ok: true, version: VERSION, manager: handlerName() });
+      diagnostic('SUCCESS', 'COMUNICAÇÃO', 'Resposta de verificação enviada.');
     });
 
     listen('vops-assistant-send-demo', async event => {
       const payload = parseDetail(event);
+      diagnostic('INFO', 'PACOTE DEMO', 'Pedido de armazenamento recebido.');
       if (payload.schema !== 'vops-assistant-demo/1' || payload.mode !== 'DEMO') {
+        diagnostic('ERROR', 'PACOTE DEMO', 'Pacote rejeitado: esquema ou modo inválido.');
         emit('vops-assistant-demo-saved', { ok: false, error: 'Somente pacotes DEMO são aceitos nesta versão.' });
         return;
       }
       if (payload.target?.unit !== 'MV23' || normalizeListId(payload.target?.listId) !== MV23_LIST_ID) {
+        diagnostic('ERROR', 'PACOTE DEMO', 'Pacote rejeitado: destino não corresponde à lista MV23.');
         emit('vops-assistant-demo-saved', { ok: false, error: 'Destino de teste não reconhecido.' });
         return;
       }
@@ -212,35 +284,61 @@
 
       try {
         await gmSet(STORE_KEY, safePayload);
+        diagnostic('SUCCESS', 'PACOTE DEMO', 'Pacote fictício armazenado no Tampermonkey.', {
+          unit: 'MV23', fields: Object.keys(safePayload.fields).length, ttlMinutes: 15
+        });
         emit('vops-assistant-demo-saved', { ok: true, version: VERSION, expiresAt: safePayload.expiresAt });
       } catch (error) {
+        diagnostic('ERROR', 'PACOTE DEMO', 'Falha ao armazenar pacote fictício.', { error: errorText(error) });
         emit('vops-assistant-demo-saved', { ok: false, error: String(error?.message || error) });
       }
     });
 
     listen('vops-assistant-clear-demo', async () => {
+      diagnostic('INFO', 'PACOTE DEMO', 'Pedido para limpar pacote recebido.');
       try {
         await gmDelete(STORE_KEY);
+        diagnostic('SUCCESS', 'PACOTE DEMO', 'Pacote fictício removido do Tampermonkey.');
         emit('vops-assistant-demo-cleared', { ok: true });
       } catch (error) {
+        diagnostic('ERROR', 'PACOTE DEMO', 'Falha ao remover pacote fictício.', { error: errorText(error) });
         emit('vops-assistant-demo-saved', { ok: false, error: String(error?.message || error) });
       }
     });
     return;
   }
 
-  if (!isTargetSharePointForm()) return;
+  if (!isTargetSharePointForm()) {
+    if (SHAREPOINT_HOST && safeDecode(location.pathname).toLowerCase().includes('tt-jacarepagu-mv23')) {
+      diagnostic('WARN', 'PÁGINA SHAREPOINT', 'O domínio MODEC foi reconhecido, mas esta rota não corresponde ao formulário Novo item MV23.', {
+        path: safeDecode(location.pathname).slice(0, 180)
+      });
+    }
+    return;
+  }
+  diagnostic('SUCCESS', 'PÁGINA SHAREPOINT', 'Formulário Novo item da lista MV23 reconhecido.', {
+    browser: runtimeBrowser(), path: safeDecode(location.pathname).slice(0, 180)
+  });
 
   async function readPayload() {
+    diagnostic('INFO', 'PACOTE DEMO', 'Consultando pacote fictício armazenado.');
     try {
       const payload = await gmGet(STORE_KEY, null);
-      if (!payload || payload.schema !== 'vops-assistant-demo/1' || payload.mode !== 'DEMO') return null;
-      if (!payload.expiresAt || Date.now() > Number(payload.expiresAt)) {
-        await gmDelete(STORE_KEY);
+      if (!payload || payload.schema !== 'vops-assistant-demo/1' || payload.mode !== 'DEMO') {
+        diagnostic('WARN', 'PACOTE DEMO', 'Nenhum pacote DEMO válido foi encontrado.');
         return null;
       }
+      if (!payload.expiresAt || Date.now() > Number(payload.expiresAt)) {
+        await gmDelete(STORE_KEY);
+        diagnostic('WARN', 'PACOTE DEMO', 'Pacote expirado e removido.');
+        return null;
+      }
+      diagnostic('SUCCESS', 'PACOTE DEMO', 'Pacote DEMO válido carregado.', {
+        unit: payload.target?.unit || 'indefinida', fieldCount: Object.keys(payload.fields || {}).length
+      });
       return payload;
-    } catch (_) {
+    } catch (error) {
+      diagnostic('ERROR', 'PACOTE DEMO', 'Falha ao ler o armazenamento do Tampermonkey.', { error: errorText(error) });
       return null;
     }
   }
@@ -259,9 +357,10 @@
       .body{padding:13px 14px;max-height:calc(100vh - 62px);overflow:auto}.warning{background:#513d1d;color:#ffe5b5;border:1px solid #97713a;padding:8px 9px;border-radius:9px;font-weight:800;font-size:11px;letter-spacing:.02em}
       .muted{color:#d1c6e1;font-size:11px;margin:8px 0}.rows{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}.item{background:#342747;border:1px solid #514064;border-radius:8px;padding:7px;min-width:0}.k{color:#c0afd9;font-size:10px}.v{font-weight:700;overflow-wrap:anywhere;font-size:12px;margin-top:2px}
       .result{margin-top:10px;background:#173b32;color:#c7f6e8;border-radius:8px;padding:8px;font-size:11px}.actions{display:flex;gap:8px;margin-top:10px}.btn{border:0;border-radius:9px;padding:9px 11px;font-weight:800;cursor:pointer;font-size:12px}.btn:disabled{opacity:.55;cursor:wait}.fill{background:#65DCC0;color:#211A2E;width:100%}.attach{background:#a78bfa;color:#211A2E;width:100%}.secondary{background:#493c59;color:#fff;width:100%}.hint{font-size:10px;color:#cfc4dc;line-height:1.45;margin-top:7px}.clear{background:#A78BFA;color:#211A2E}.close{background:#493c59;color:#fff}.fill-result{margin-top:8px;background:#30233e;border:1px solid #514064;border-radius:8px;padding:8px;color:#e8def6;font-size:11px;line-height:1.45}.empty{padding:14px;color:#e1d9ec}.hidden{display:none!important}
+      .diag{margin-top:10px;border:1px solid #514064;border-radius:9px;background:#191322;padding:8px}.diag-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:800;font-size:11px}.diag-count{color:#c0afd9;font-weight:500}.diag-log{margin:7px 0 0;max-height:135px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:10px/1.45 ui-monospace,Consolas,monospace;color:#ddd2eb}.diag-actions{display:flex;gap:6px;margin-top:7px}.diag-actions .btn{flex:1;font-size:10px;padding:7px 5px}
     </style>
     <div class="panel" role="status" aria-live="polite">
-      <div class="head"><span class="brand">V-OPS Assistant</span><span class="beta">BETA 0.1.5 · TESTE</span></div>
+      <div class="head"><span class="brand">V-OPS Assistant</span><span class="beta">BETA 0.2.0 · TESTE</span></div>
       <div class="body" id="content"><div class="empty">Verificando se há um pacote fictício aguardando…</div></div>
     </div>`;
 
@@ -450,6 +549,7 @@
   }
 
   async function fillAllRequiredFields(fields) {
+    diagnostic('INFO', 'PREENCHIMENTO', 'Iniciando preenchimento dos campos mapeados.');
     const textMappings = [
       { label: 'Aeronave', key: 'aeronave' },
       { label: 'Nº Atendimento do Voo', key: 'atendimento' },
@@ -465,8 +565,13 @@
     const filled = [], missing = [], manual = [];
 
     const person = await fillPeoplePicker('Preposto Responsável 1', fields.preposto);
-    if (person.ok) filled.push('Preposto Responsável 1');
-    else manual.push(`Preposto Responsável 1: ${person.reason}`);
+    if (person.ok) {
+      filled.push('Preposto Responsável 1');
+      diagnostic('SUCCESS', 'CAMPO', 'Campo reconhecido e confirmado: Preposto Responsável 1.');
+    } else {
+      manual.push(`Preposto Responsável 1: ${person.reason}`);
+      diagnostic('WARN', 'CAMPO', 'Revisão manual necessária: Preposto Responsável 1.', { reason: person.reason });
+    }
 
     const dateMappings = [
       { label: 'Data e Horário do Voo', key: 'dataVoo' },
@@ -476,21 +581,47 @@
     for (const mapping of dateMappings) {
       const value = fields && fields[mapping.key];
       const control = getLabelledControl(mapping.label);
-      if (!value) { missing.push(`${mapping.label} (sem dado)`); continue; }
-      if (!control) { missing.push(mapping.label); continue; }
-      if (!isWritableTextControl(control)) { manual.push(`${mapping.label}: tipo de controle não reconhecido`); continue; }
+      if (!value) {
+        missing.push(`${mapping.label} (sem dado)`);
+        diagnostic('WARN', 'CAMPO', `Campo sem dado: ${mapping.label}.`);
+        continue;
+      }
+      if (!control) {
+        missing.push(mapping.label);
+        diagnostic('ERROR', 'CAMPO', `Controle não localizado: ${mapping.label}.`);
+        continue;
+      }
+      if (!isWritableTextControl(control)) {
+        manual.push(`${mapping.label}: tipo de controle não reconhecido`);
+        diagnostic('WARN', 'CAMPO', `Tipo de controle não reconhecido: ${mapping.label}.`);
+        continue;
+      }
       setTextControlValue(control, String(value));
       filled.push(mapping.label);
+      diagnostic('SUCCESS', 'CAMPO', `Campo preenchido: ${mapping.label}.`);
     }
 
     for (const mapping of textMappings) {
       const value = fields && fields[mapping.key];
-      if (value == null || String(value).trim() === '') { missing.push(`${mapping.label} (sem dado)`); continue; }
+      if (value == null || String(value).trim() === '') {
+        missing.push(`${mapping.label} (sem dado)`);
+        diagnostic('WARN', 'CAMPO', `Campo sem dado: ${mapping.label}.`);
+        continue;
+      }
       const control = getLabelledControl(mapping.label);
-      if (!control) { missing.push(mapping.label); continue; }
-      if (!isWritableTextControl(control)) { manual.push(`${mapping.label}: controle não editável`); continue; }
+      if (!control) {
+        missing.push(mapping.label);
+        diagnostic('ERROR', 'CAMPO', `Controle não localizado: ${mapping.label}.`);
+        continue;
+      }
+      if (!isWritableTextControl(control)) {
+        manual.push(`${mapping.label}: controle não editável`);
+        diagnostic('WARN', 'CAMPO', `Controle não editável: ${mapping.label}.`);
+        continue;
+      }
       setTextControlValue(control, String(value));
       filled.push(mapping.label);
+      diagnostic('SUCCESS', 'CAMPO', `Campo preenchido: ${mapping.label}.`);
     }
 
     const dropdownMappings = [
@@ -502,12 +633,24 @@
     ];
     for (const mapping of dropdownMappings) {
       const value = fields && fields[mapping.key];
-      if (!value) { missing.push(`${mapping.label} (sem dado)`); continue; }
+      if (!value) {
+        missing.push(`${mapping.label} (sem dado)`);
+        diagnostic('WARN', 'LISTA', `Sem valor para selecionar: ${mapping.label}.`);
+        continue;
+      }
       const result = await chooseDropdown(mapping.label, String(value));
-      if (result.ok) filled.push(mapping.label);
-      else manual.push(`${mapping.label}: ${result.reason}`);
+      if (result.ok) {
+        filled.push(mapping.label);
+        diagnostic('SUCCESS', 'LISTA', `Opção selecionada: ${mapping.label}.`);
+      } else {
+        manual.push(`${mapping.label}: ${result.reason}`);
+        diagnostic('WARN', 'LISTA', `Seleção exige revisão: ${mapping.label}.`, { reason: result.reason });
+      }
     }
 
+    diagnostic(filled.length === 19 ? 'SUCCESS' : 'WARN', 'PREENCHIMENTO', `Preenchimento concluído: ${filled.length}/19 campos reconhecidos.`, {
+      filled: filled.length, missing: missing.length, manual: manual.length
+    });
     return { total: 19, filled, missing, manual };
   }
 
@@ -539,12 +682,18 @@
   }
 
   async function attachImageFile(file, downloadIfUnavailable = false) {
+    diagnostic('INFO', 'ANEXO', 'Iniciando transferência do arquivo para Attachments.', {
+      fileName: file?.name || 'sem nome', type: file?.type || 'desconhecido',
+      sizeKB: file?.size ? Math.round(file.size / 1024) : 0
+    });
     if (!file || !/^image\/(png|jpeg)$/i.test(file.type)) {
+      diagnostic('ERROR', 'ANEXO', 'Formato recusado. Somente PNG ou JPG são aceitos.', { type: file?.type || 'ausente' });
       throw new Error('Selecione um arquivo PNG ou JPG.');
     }
 
     const input = findAttachmentInput();
     if (!input) {
+      diagnostic('ERROR', 'ANEXO', 'Controle input[type=file] não localizado no formulário SharePoint.');
       if (downloadIfUnavailable) downloadImageFallback(file);
       const fallback = downloadIfUnavailable ? ` O print foi baixado como ${file.name}; clique em “Add attachments” e selecione esse arquivo na pasta Downloads.` : ' O print recortado continua preparado no painel. Abra “Add attachments” no SharePoint, feche o seletor se ele abrir e depois toque em “Tentar anexar print preparado”.';
       throw new Error('O controle de anexos ainda não está disponível no formulário.' + fallback);
@@ -558,8 +707,12 @@
     await wait(1200);
 
     if (!input.files || !Array.from(input.files).some(f => f.name === file.name)) {
+      diagnostic('ERROR', 'ANEXO', 'SharePoint/navegador não confirmou o arquivo no controle de anexos.', { type: file.type || 'desconhecido', sizeKB: Math.round(file.size / 1024) });
       throw new Error('O navegador não confirmou a seleção do arquivo no controle de anexos.');
     }
+    diagnostic('SUCCESS', 'ANEXO', 'Arquivo confirmado no controle Attachments.', {
+      fileName: file.name, sizeKB: Math.round(file.size / 1024)
+    });
     const visibleOnForm = (document.body.innerText || '').includes(file.name);
     const desembarqueControl = getLabelledControl('Desembarque');
     if (desembarqueControl && isWritableTextControl(desembarqueControl)) {
@@ -751,6 +904,7 @@
         retryButton.classList.add('hidden');
         downloadButton.classList.add('hidden');
       } catch (error) {
+        diagnostic('ERROR', 'ANEXO', 'Falha ao colocar o PNG no controle Attachments.', { error: errorText(error) });
         output.textContent = `O print foi recortado e continua preparado. O navegador/SharePoint não confirmou o anexo direto: ${String(error?.message || error)}. Você pode tentar novamente ou baixar o PNG e anexá-lo pelo botão Add attachments do próprio SharePoint.`;
         retryButton.classList.remove('hidden');
         downloadButton.classList.remove('hidden');
@@ -760,29 +914,44 @@
       }
     }
 
-    button.addEventListener('click', () => picker.click());
+    button.addEventListener('click', () => {
+      diagnostic('INFO', 'ANEXO', 'Usuário abriu o seletor de imagens.');
+      picker.click();
+    });
     retryButton.addEventListener('click', attachPreparedFile);
     downloadButton.addEventListener('click', () => {
       if (!pendingFile) return;
       downloadImageFallback(pendingFile);
+      diagnostic('WARN', 'ANEXO', 'Arquivo baixado para anexação manual pelo SharePoint.', { sizeKB: Math.round(pendingFile.size / 1024) });
       output.textContent = `PNG ${pendingFile.name} baixado. No SharePoint, toque em Add attachments e selecione o arquivo na pasta Downloads/Arquivos. Depois confira se o nome aparece no formulário. O item não foi salvo.`;
     });
     picker.addEventListener('change', async () => {
       const file = picker.files && picker.files[0];
-      if (!file) return;
+      if (!file) {
+        diagnostic('WARN', 'ANEXO', 'Seletor fechado sem escolher arquivo.');
+        return;
+      }
+      diagnostic('INFO', 'ANEXO', 'Imagem selecionada no dispositivo.', {
+        type: file.type || 'desconhecido', sizeKB: Math.round(file.size / 1024)
+      });
       button.disabled = true;
       button.textContent = 'Abrindo imagem…';
       try {
+        diagnostic('INFO', 'RECORTE', 'Preparando imagem para recorte.');
         const sourceCanvas = await imageFileToCanvas(file);
+        diagnostic('SUCCESS', 'RECORTE', 'Imagem aberta para recorte.', { width: sourceCanvas.width, height: sourceCanvas.height });
         const blob = await openCropDialog(sourceCanvas, attendance);
         if (!blob) {
           output.textContent = 'Recorte cancelado. Nenhum arquivo foi anexado.';
+          diagnostic('WARN', 'RECORTE', 'Recorte cancelado pelo usuário.');
           return;
         }
         pendingFile = new File([blob], downloadFileName(attendance), { type: 'image/png', lastModified: Date.now() });
+        diagnostic('SUCCESS', 'RECORTE', 'PNG recortado e preparado.', { sizeKB: Math.round(pendingFile.size / 1024) });
         output.textContent = 'Recorte pronto. Encaminhando ao campo Attachments…';
         await attachPreparedFile();
       } catch (error) {
+        diagnostic('ERROR', 'RECORTE/ANEXO', 'Falha ao preparar ou anexar imagem.', { error: errorText(error) });
         output.textContent = `Não foi possível preparar o print: ${String(error?.message || error)}. Tente uma captura em PNG ou JPG.`;
       } finally {
         picker.value = '';
@@ -792,16 +961,76 @@
     });
   }
 
+  function diagnosticText() {
+    const header = [
+      `V-OPS Assistant ${VERSION}`,
+      `Navegador: ${runtimeBrowser()}`,
+      `Plataforma: ${navigator.platform || 'indisponível'}`,
+      `User-Agent: ${navigator.userAgent || 'indisponível'}`,
+      `Página: ${location.hostname}${location.pathname}`,
+      `Data/hora: ${new Date().toISOString()}`,
+      'Observação: os logs não incluem valores dos campos do voo.'
+    ];
+    return header.concat(diagnosticLog.map(formatDiagnosticEntry)).join('\\n');
+  }
+
+  function renderDiagnosticPanel() {
+    const output = root.getElementById('diag-output');
+    const count = root.getElementById('diag-count');
+    if (!output || !count) return;
+    const visible = diagnosticLog.slice(-18);
+    output.textContent = visible.length
+      ? visible.map(formatDiagnosticEntry).join('\\n')
+      : 'Nenhum evento registrado ainda.';
+    count.textContent = `${diagnosticLog.length} eventos`;
+    output.scrollTop = output.scrollHeight;
+  }
+
+  function bindDiagnosticPanel() {
+    diagnosticRender = renderDiagnosticPanel;
+    const copyButton = root.getElementById('copy-log');
+    const clearButton = root.getElementById('clear-log');
+    if (copyButton) copyButton.addEventListener('click', async () => {
+      copyButton.disabled = true;
+      try {
+        await copyDiagnosticText(diagnosticText());
+        copyButton.textContent = 'Copiado!';
+        diagnostic('SUCCESS', 'DIAGNÓSTICO', 'Log copiado para a área de transferência.');
+      } catch (error) {
+        diagnostic('ERROR', 'DIAGNÓSTICO', 'Não foi possível copiar o log.', { error: errorText(error) });
+        copyButton.textContent = 'Falha ao copiar';
+      } finally {
+        setTimeout(() => { copyButton.disabled = false; copyButton.textContent = 'Copiar log'; }, 1600);
+      }
+    });
+    if (clearButton) clearButton.addEventListener('click', () => {
+      diagnosticLog.length = 0;
+      diagnostic('INFO', 'DIAGNÓSTICO', 'Log limpo pelo usuário.');
+    });
+    renderDiagnosticPanel();
+  }
+
   async function render() {
     const box = root.getElementById('content');
+    diagnostic('INFO', 'TELA SHAREPOINT', 'Painel do assistente carregando.');
     const payload = await readPayload();
 
     if (!payload) {
-      box.innerHTML = '<div class="empty">Nenhum pacote fictício disponível ou o pacote expirou. Volte ao V-OPS Beta, envie novamente o teste e retorne a esta página.</div>';
+      box.innerHTML = `
+        <div class="empty">Nenhum pacote fictício disponível ou o pacote expirou. Volte ao V-OPS Beta, envie novamente o teste e retorne a esta página.</div>
+        <section class="diag" aria-label="Diagnóstico do V-OPS Assistant">
+          <div class="diag-head"><span>Log de diagnóstico</span><span class="diag-count" id="diag-count">0 eventos</span></div>
+          <pre class="diag-log" id="diag-output">Consultando pacote…</pre>
+          <div class="diag-actions"><button class="btn secondary" id="copy-log">Copiar log</button><button class="btn secondary" id="clear-log">Limpar log</button></div>
+        </section>`;
+      bindDiagnosticPanel();
       return;
     }
 
     const match = isTargetSharePointForm() && normalizeListId(payload.target?.listId) === MV23_LIST_ID;
+    diagnostic(match ? 'SUCCESS' : 'WARN', 'DESTINO', match ? 'Destino MV23 confirmado.' : 'Destino do pacote não corresponde ao formulário atual.', {
+      unit: payload.target?.unit || 'indefinida', listMatch: match
+    });
     const labels = {
       atendimento: 'Atendimento', dataVoo: 'Data/hora do voo', tipoVoo: 'Tipo do voo', unidade: 'Unidade',
       aeronave: 'Aeronave', companhia: 'Cia aérea', modelo: 'Modelo', troca: 'Troca de passageiros',
@@ -836,13 +1065,25 @@
       <div class="actions"><button class="btn secondary hidden" id="retry-attach">Tentar anexar print preparado</button></div>
       <div class="actions"><button class="btn secondary hidden" id="download-prepared">Baixar PNG para anexar manualmente</button></div>
       <div class="fill-result" id="attach-result">Nenhum print anexado nesta sessão.</div>
+      <section class="diag" aria-label="Diagnóstico do V-OPS Assistant">
+        <div class="diag-head"><span>Log de diagnóstico</span><span class="diag-count" id="diag-count">0 eventos</span></div>
+        <pre class="diag-log" id="diag-output">Inicializando diagnóstico…</pre>
+        <div class="diag-actions"><button class="btn secondary" id="copy-log">Copiar log</button><button class="btn secondary" id="clear-log">Limpar log</button></div>
+      </section>
+      <section class="diag" aria-label="Diagnóstico do V-OPS Assistant">
+        <div class="diag-head"><span>Log de diagnóstico</span><span class="diag-count" id="diag-count">0 eventos</span></div>
+        <pre class="diag-log" id="diag-output">Inicializando diagnóstico…</pre>
+        <div class="diag-actions"><button class="btn secondary" id="copy-log">Copiar log</button><button class="btn secondary" id="clear-log">Limpar log</button></div>
+      </section>
       <div class="actions"><button class="btn clear" id="clear">Limpar dados de teste</button><button class="btn close" id="hide">Ocultar</button></div>`;
 
+    bindDiagnosticPanel();
     root.getElementById('fill').addEventListener('click', async () => {
       const button = root.getElementById('fill');
       const output = root.getElementById('fill-result');
       button.disabled = true;
       button.textContent = 'Preenchendo…';
+      diagnostic('INFO', 'PREENCHIMENTO', 'Usuário iniciou o preenchimento manual.');
       try {
         const result = await fillAllRequiredFields(payload.fields || {});
         const lines = [`Campos preenchidos/localizados: ${result.filled.length} de ${result.total}.`];
@@ -854,6 +1095,7 @@
         output.style.whiteSpace = 'pre-line';
         button.textContent = result.filled.length ? 'Preenchimento executado' : 'Tentar novamente';
       } catch (error) {
+        diagnostic('ERROR', 'PREENCHIMENTO', 'Erro não tratado durante o preenchimento.', { error: errorText(error) });
         output.textContent = `Não foi possível completar o preenchimento: ${String(error?.message || error)}. Nenhum envio foi realizado.`;
         button.textContent = 'Tentar novamente';
       } finally {
@@ -873,10 +1115,17 @@
         captureButton.disabled = true;
         captureButton.textContent = 'Aguardando captura…';
         try {
+          diagnostic('INFO', 'CAPTURA', 'Usuário iniciou captura da tela do computador.');
           const result = await captureAndAttach(payload.fields?.atendimento);
-          if (result.cancelled) attachOutput.textContent = 'Captura cancelada. Nenhum arquivo foi anexado.';
-          else attachOutput.textContent = `Print encaminhado ao controle Attachments: ${result.name} (${Math.max(1, Math.round(result.size / 1024))} KB). ${result.visibleOnForm ? 'O nome do arquivo aparece no formulário.' : 'Confira visualmente se o SharePoint listou o arquivo.'} O item ainda não foi salvo.`;
+          if (result.cancelled) {
+            attachOutput.textContent = 'Captura cancelada. Nenhum arquivo foi anexado.';
+            diagnostic('WARN', 'CAPTURA', 'Captura cancelada pelo usuário.');
+          } else {
+            diagnostic('SUCCESS', 'CAPTURA', 'Captura preparada e encaminhada ao anexo.', { sizeKB: Math.round(result.size / 1024) });
+            attachOutput.textContent = `Print encaminhado ao controle Attachments: ${result.name} (${Math.max(1, Math.round(result.size / 1024))} KB). ${result.visibleOnForm ? 'O nome do arquivo aparece no formulário.' : 'Confira visualmente se o SharePoint listou o arquivo.'} O item ainda não foi salvo.`;
+          }
         } catch (error) {
+          diagnostic('ERROR', 'CAPTURA/ANEXO', 'Falha na captura ou anexação.', { error: errorText(error) });
           attachOutput.textContent = `Falha na captura/anexo: ${String(error?.message || error)}. Use “Selecionar print do aparelho/computador e recortar”.`;
         } finally {
           captureButton.disabled = false;
@@ -886,13 +1135,27 @@
     }
 
     root.getElementById('clear').addEventListener('click', async () => {
+      diagnostic('INFO', 'PACOTE DEMO', 'Usuário solicitou limpeza do pacote de teste.');
       await gmDelete(STORE_KEY);
+      diagnostic('SUCCESS', 'PACOTE DEMO', 'Pacote de teste removido do armazenamento.');
       box.innerHTML = '<div class="empty">Pacote fictício removido. Nenhuma informação foi enviada.</div>';
     });
     root.getElementById('hide').addEventListener('click', () => shadowHost.remove());
   }
 
-  render();
+  diagnostic('INFO', 'INICIALIZAÇÃO', 'V-OPS Assistant iniciado no formulário SharePoint.', {
+    version: VERSION, manager: handlerName(), browser: runtimeBrowser()
+  });
+  window.addEventListener('error', event => {
+    diagnostic('ERROR', 'ERRO JAVASCRIPT', event.message || 'Erro de execução na página.', {
+      file: event.filename ? String(event.filename).split('/').pop() : 'indisponível',
+      line: event.lineno || 0, column: event.colno || 0
+    });
+  });
+  window.addEventListener('unhandledrejection', event => {
+    diagnostic('ERROR', 'PROMISE', errorText(event.reason));
+  });
+  render().catch(error => diagnostic('ERROR', 'RENDERIZAÇÃO', 'Falha ao montar o painel.', { error: errorText(error) }));
   document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
   window.addEventListener('focus', render);
 })();
