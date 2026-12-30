@@ -1669,7 +1669,7 @@ function abrirVDrops(){
 }
 function inicio(){const n=IX().length;
  scr('inicio',`<section class="hero"><img class="logo-l" src="icon-192-v2.png" alt="" width="96" height="96"><div><h1>V-OPS</h1><p>Flight &amp; Ground Operations</p><p class="hero-ver"><b style="color:#B3263E">AMBIENTE BETA · DADOS LOCAIS · NÃO USAR EM OPERAÇÃO REAL</b><br>Versão ${window.VOPS_VERSAO||''}. Desenvolvido por <a href="https://www.instagram.com/frostyvex/" target="_blank" rel="noopener noreferrer">@frostyvex</a></p></div></section><h2 class="q">O que você quer fazer?</h2><div class="acts">`
- +tile('plus','Novo voo','Colar o manifesto e começar','clr();novo()')
+ +tile('pulse','Dashboard operacional','Voos, programação e alertas demonstrativos','location.href="dashboard.html"')+tile('plus','Novo voo','Colar o manifesto e começar','clr();novo()')
  +tile('heli','Voos salvos',n?n+(n===1?' voo salvo':' voos salvos')+' neste aparelho':'Nenhum voo salvo ainda','rst()')
  +tile('clock','Próximos voos','Planejar os voos programados','prox()')
  +tile('bell','O que fazer agora?','Prioridades operacionais e lembretes','agora21()')
