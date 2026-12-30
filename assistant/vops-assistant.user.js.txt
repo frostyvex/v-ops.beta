@@ -3,7 +3,7 @@
 // @namespace    https://frostyvex.github.io/vops-assistant
 // @updateURL    https://frostyvex.github.io/v-ops.beta/assistant/vops-assistant.user.js
 // @downloadURL  https://frostyvex.github.io/v-ops.beta/assistant/vops-assistant.user.js
-// @version      0.2.1
+// @version      0.2.2
 // @description  Assistente Beta V-OPS MV23: ponte de comunicação multiplataforma, preenchimento e anexo; nunca salva.
 // @match        https://frostyvex.github.io/*
 // @match        https://modec.sharepoint.com/teams/TT-Jacarepagu-MV23/*
@@ -21,7 +21,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '0.2.1';
+  const VERSION = '0.2.2';
   const STORE_KEY = 'vops-assistant-demo-payload-v1';
   const BETA_PAGE = document.querySelector('meta[name="vops-assistant-beta"][content="true"]') !== null || (location.hostname === 'frostyvex.github.io' && /^\/v-ops\.beta(?:\/|$)/i.test(location.pathname));
   const SHAREPOINT_HOST = location.hostname === 'modec.sharepoint.com';
@@ -360,7 +360,7 @@
       .diag{margin-top:10px;border:1px solid #514064;border-radius:9px;background:#191322;padding:8px}.diag-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:800;font-size:11px}.diag-count{color:#c0afd9;font-weight:500}.diag-log{margin:7px 0 0;max-height:135px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:10px/1.45 ui-monospace,Consolas,monospace;color:#ddd2eb}.diag-actions{display:flex;gap:6px;margin-top:7px}.diag-actions .btn{flex:1;font-size:10px;padding:7px 5px}
     </style>
     <div class="panel" role="status" aria-live="polite">
-      <div class="head"><span class="brand">V-OPS Assistant</span><span class="beta">BETA 0.2.0 · TESTE</span></div>
+      <div class="head"><span class="brand">V-OPS Assistant</span><span class="beta">BETA 0.2.2 · TESTE</span></div>
       <div class="body" id="content"><div class="empty">Verificando se há um pacote fictício aguardando…</div></div>
     </div>`;
 
@@ -528,76 +528,146 @@
     return { ok: false, reason: `opção "${value}" não apareceu no menu` };
   }
 
-  async function commitPeoplePicker(control) {
-    // O People Picker do SharePoint pode exibir o nome, mas manter o estado interno
-    // pendente até receber um ciclo real de foco/saída do campo.
+  function peoplePickerValidationState(control, labelText) {
+    const errorPattern = /(you can.?t leave this blank|you cannot leave this blank|can.?t be blank|this field is required|is required|não pode deixar.*em branco|campo obrigatório|é obrigatório)/i;
+    const describedBy = String(control.getAttribute('aria-describedby') || '')
+      .split(/\s+/).filter(Boolean)
+      .map(id => document.getElementById(id)).filter(Boolean);
+    const describedText = describedBy.map(node => node.innerText || node.textContent || '').join(' ');
+    let nearbyError = false;
+    let current = control;
+    const expectedLabel = normalizeLabel(labelText);
+
+    // Examina apenas o contêiner do campo e seus ancestrais próximos para não
+    // confundir a mensagem deste campo com erros de outros campos obrigatórios.
+    for (let depth = 0; current && depth < 7; depth++, current = current.parentElement) {
+      const text = String(current.innerText || current.textContent || '');
+      const hasLabel = normalizeLabel(text).includes(expectedLabel);
+      if (hasLabel && errorPattern.test(text)) {
+        const errorNodes = Array.from(current.querySelectorAll(
+          '[role="alert"], [aria-live="assertive"], [class*="error"], [data-automation-id*="error"]'
+        ));
+        nearbyError = errorNodes.some(node =>
+          isVisibleElement(node) && errorPattern.test(node.innerText || node.textContent || '')
+        ) || errorPattern.test(text);
+        if (nearbyError) break;
+      }
+    }
+
+    const ariaInvalid = control.getAttribute('aria-invalid') === 'true';
+    const valueMissing = Boolean(control.validity && control.validity.valueMissing);
+    const describedError = errorPattern.test(describedText);
+    return {
+      ariaInvalid,
+      valueMissing,
+      describedError,
+      nearbyError,
+      errorVisible: ariaInvalid || valueMissing || describedError || nearbyError
+    };
+  }
+
+  async function commitPeoplePicker(control, labelText, expectedValue) {
+    // Simula o gesto manual que o usuário confirmou: entrar no campo e sair dele.
+    // Isso aciona o ciclo real de foco/blur usado pelo formulário moderno do SharePoint.
+    try { control.scrollIntoView({ block: 'center', behavior: 'instant' }); } catch (_) {}
+    try { control.click(); } catch (_) {}
     try { control.focus({ preventScroll: true }); } catch (_) {
       try { control.focus(); } catch (_) {}
     }
-    await wait(120);
+    await wait(180);
 
-    // Reafirma o valor pelo setter nativo e emite eventos compatíveis com React/Fluent.
-    const currentValue = String(control.value || '').trim();
-    if (currentValue) {
-      nativeSetValue(control, currentValue);
-      control.dispatchEvent(new InputEvent('input', {
-        bubbles: true, composed: true, inputType: 'insertText', data: currentValue
-      }));
+    let currentControl = getLabelledControl(labelText) || control;
+    let currentValue = String(currentControl.value || '').trim();
+
+    // Reafirma o texto somente se o SharePoint não o tiver transformado em token/pessoa.
+    if (currentValue && normalizeLabel(currentValue) !== normalizeLabel(expectedValue)) {
+      diagnostic('WARN', 'PREPOSTO', 'O texto do preposto mudou após a interação de foco.', {
+        valueRetained: false
+      });
     }
 
-    await wait(120);
-    try { control.blur(); } catch (_) {}
-    control.dispatchEvent(new FocusEvent('focusout', { bubbles: true, composed: true }));
-    control.dispatchEvent(new FocusEvent('blur', { bubbles: false, composed: true }));
+    try { currentControl.blur(); } catch (_) {}
+    await wait(180);
 
-    // SharePoint/Fluent atualiza a validação de campo obrigatório de forma assíncrona.
-    await wait(450);
-    return String(control.value || '').trim();
+    // Alguns formulários Fluent atualizam a mensagem de obrigatório de forma assíncrona.
+    let state = peoplePickerValidationState(currentControl, labelText);
+    for (let attempt = 0; attempt < 6 && state.errorVisible; attempt++) {
+      await wait(220);
+      currentControl = getLabelledControl(labelText) || currentControl;
+      state = peoplePickerValidationState(currentControl, labelText);
+    }
+
+    currentValue = String(currentControl.value || '').trim();
+    const parentText = normalizeLabel(currentControl.parentElement?.innerText || '');
+    const retained = normalizeLabel(currentValue) === normalizeLabel(expectedValue)
+      || parentText.includes(normalizeLabel(expectedValue));
+
+    return { control: currentControl, retained, state };
   }
 
   async function fillPeoplePicker(labelText, value) {
-    const control = getLabelledControl(labelText);
+    let control = getLabelledControl(labelText);
     if (!control || !value) return { ok: false, reason: 'controle não localizado' };
     if (!isWritableTextControl(control)) return { ok: false, reason: 'controle não é editável' };
 
-    diagnostic('INFO', 'PREPOSTO', 'Iniciando seleção do preposto no People Picker.');
+    diagnostic('INFO', 'PREPOSTO', 'Iniciando preenchimento do preposto.');
+    try { control.scrollIntoView({ block: 'center', behavior: 'instant' }); } catch (_) {}
     setTextControlValue(control, String(value));
-    await wait(1000);
+    await wait(1100);
 
-    // Pessoas só são confirmadas se o diretório devolver uma sugestão com o nome correspondente.
+    // Primeiro tenta selecionar uma correspondência real oferecida pelo diretório.
     const wanted = normalizeLabel(value);
     const options = visibleOptions();
     const match = options.find(o => normalizeLabel(o.innerText || o.textContent).includes(wanted));
-    if (!match) {
-      diagnostic('ERROR', 'PREPOSTO', 'O diretório não apresentou uma sugestão correspondente ao preposto.');
-      return { ok: false, reason: 'nome digitado, mas o diretório não confirmou uma pessoa correspondente' };
+
+    if (match) {
+      diagnostic('INFO', 'PREPOSTO', 'Sugestão correspondente localizada no diretório MODEC.');
+      match.click();
+      await wait(300);
+      control = getLabelledControl(labelText) || control;
+    } else {
+      diagnostic('WARN', 'PREPOSTO', 'Nenhuma sugestão correspondente foi detectada; executando confirmação por foco e saída do campo.', {
+        suggestionCount: options.length
+      });
     }
 
-    match.click();
-    await wait(300);
-
-    // A seleção precisa ser seguida por blur/focusout para o SharePoint consolidar
-    // o valor e limpar a validação nativa "não pode deixar este campo em branco".
-    const committedValue = await commitPeoplePicker(control);
-    const selectedText = normalizeLabel(
-      control.value ||
-      control.getAttribute('value') ||
-      control.parentElement?.innerText ||
-      ''
-    );
-    const expectedText = normalizeLabel(value);
-
-    if (!committedValue && !selectedText) {
-      diagnostic('ERROR', 'PREPOSTO', 'O People Picker não reteve o valor após a seleção e o ciclo de foco.');
-      return { ok: false, reason: 'o campo perdeu o valor depois da seleção' };
+    // Tanto com sugestão quanto sem sugestão, executa o ciclo de foco/saída.
+    // É justamente a ação manual que estava removendo o alerta no formulário.
+    const committed = await commitPeoplePicker(control, labelText, String(value));
+    if (!committed.retained) {
+      diagnostic('ERROR', 'PREPOSTO', 'O SharePoint não manteve o texto do preposto após a saída do campo.', {
+        suggestionClicked: Boolean(match),
+        ariaInvalid: committed.state.ariaInvalid,
+        valueMissing: committed.state.valueMissing,
+        validationErrorVisible: committed.state.errorVisible
+      });
+      return { ok: false, reason: 'o SharePoint não reteve o valor do preposto após a confirmação do campo' };
     }
 
-    markControl(control);
-    diagnostic('SUCCESS', 'PREPOSTO', 'Seleção do preposto seguida de confirmação por blur/focusout.', {
-      valueRetained: Boolean(committedValue || selectedText),
-      suggestionClicked: true
-    });
-    return { ok: true, note: 'pessoa selecionada e campo confirmado após saída de foco' };
+    if (committed.state.errorVisible) {
+      diagnostic('ERROR', 'PREPOSTO', 'O texto permaneceu, mas a validação de campo obrigatório continua ativa.', {
+        suggestionClicked: Boolean(match),
+        ariaInvalid: committed.state.ariaInvalid,
+        valueMissing: committed.state.valueMissing,
+        validationErrorVisible: true
+      });
+      return { ok: false, reason: 'o aviso de campo obrigatório continuou visível após a saída do campo' };
+    }
+
+    markControl(committed.control);
+    diagnostic('SUCCESS', 'PREPOSTO', match
+      ? 'Preposto selecionado e campo confirmado após saída de foco.'
+      : 'Texto do preposto mantido e validação de campo obrigatório limpa após saída de foco.', {
+        suggestionClicked: Boolean(match),
+        valueRetained: true,
+        validationErrorVisible: false
+      });
+    return {
+      ok: true,
+      note: match
+        ? 'pessoa selecionada e campo confirmado após saída de foco'
+        : 'valor mantido e validação limpa após saída de foco'
+    };
   }
 
   async function fillAllRequiredFields(fields) {

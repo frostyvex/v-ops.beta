@@ -1,4 +1,4 @@
-V-OPS Assistant Beta 0.2.1 — Correção do People Picker
+V-OPS Assistant Beta 0.2.2 — Correção do campo Preposto
 =========================================================
 
 Substitua no repositório Beta:
@@ -6,16 +6,23 @@ Substitua no repositório Beta:
 - assistant/vops-assistant.user.js
 - assistant/vops-assistant.user.js.txt
 
-CORREÇÃO
-Depois de escolher a sugestão correspondente do diretório MODEC no campo
-"Preposto Responsável 1", o script agora executa um ciclo de foco/saída
-(focus -> blur/focusout), aguarda a atualização assíncrona do SharePoint e
-registra o resultado no log de diagnóstico.
+ALTERAÇÃO
+Na versão 0.2.1, o fluxo encerrava a função quando não encontrava uma sugestão
+correspondente no diretório MODEC. Por isso o ciclo focus/blur não era executado.
 
-O script não seleciona a primeira sugestão automaticamente: exige correspondência
-com o nome esperado. Não clica em Salvar e não envia o formulário.
+Na 0.2.2:
+1. Tenta selecionar uma sugestão correspondente, quando disponível.
+2. Mesmo sem sugestão detectada, executa click/focus/blur no campo.
+3. Aguarda a atualização de validação do SharePoint.
+4. Confere se o texto permaneceu e se o aviso de obrigatório foi removido.
+5. Registra no log qual caminho foi usado e o estado da validação.
 
-VALIDAÇÃO
-- Sintaxe JavaScript validada com Node.js.
-- O comportamento precisa ser confirmado em um formulário de teste no Edge e Firefox.
-- Se a validação continuar aparecendo, copie o log do painel no SharePoint.
+IMPORTANTE
+O assistente não clica em Salvar e não envia o formulário. O sucesso do campo
+só é registrado se o texto permanecer e a validação não indicar erro.
+
+TESTE
+- Edge PC primeiro, depois Firefox Android.
+- Use um formulário de teste.
+- Verifique se a mensagem "You can't leave this blank" desaparece sem toque manual.
+- Se não desaparecer, copie o log e envie para análise.

@@ -20,7 +20,7 @@
 <main class="wrap">
   <header class="hero">
     <div class="brand"><div class="mark">V</div><div><h1>V-OPS Assistant</h1><div class="sub">FLIGHT &amp; GROUND OPERATIONS</div></div></div>
-    <div class="pill">BETA 0.2.1 · LABORATÓRIO DE TESTES</div>
+    <div class="pill">BETA 0.2.2 · LABORATÓRIO DE TESTES</div>
     <p style="margin:17px 0 0;color:#f0eafd">Esta é a primeira página do repositório Beta. Ela testa a comunicação entre o V-OPS e o complemento do navegador. Não altera nem envia formulários.</p>
   </header>
   <section class="section">
@@ -76,7 +76,7 @@
       <div class="check"><span>Destino MV23</span><span class="tag good">Configurado</span></div>
     </div>
   </section>
-  <footer>V-OPS Assistant Beta 0.2.1 · Nenhuma credencial é solicitada ou armazenada.</footer>
+  <footer>V-OPS Assistant Beta 0.2.2 · Nenhuma credencial é solicitada ou armazenada.</footer>
 
   <section class="section" aria-labelledby="diagnostic-log-title">
     <h2 id="diagnostic-log-title">Log de diagnóstico</h2>
@@ -176,7 +176,7 @@
   }catch(_){pageLogEntry('ERROR','LOG','Não foi possível interpretar o log enviado pelo assistente.');}
  }
  async function copyPageLog(){
-  const header=[`V-OPS Assistant Beta 0.2.1`,`Navegador: ${navigator.userAgent}`,`Página: ${location.hostname}${location.pathname}`,`Horário: ${new Date().toISOString()}`];
+  const header=[`V-OPS Assistant Beta 0.2.2`,`Navegador: ${navigator.userAgent}`,`Página: ${location.hostname}${location.pathname}`,`Horário: ${new Date().toISOString()}`];
   const content=header.concat(pageLog.map(e=>`[${new Date(e.time).toLocaleTimeString()}] [${e.level}] [${e.stage}] ${e.message}`)).join('\\n');
   try{
    if(navigator.clipboard&&navigator.clipboard.writeText)await navigator.clipboard.writeText(content);
