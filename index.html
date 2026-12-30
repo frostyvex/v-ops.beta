@@ -20,7 +20,7 @@
 <main class="wrap">
   <header class="hero">
     <div class="brand"><div class="mark">V</div><div><h1>V-OPS Assistant</h1><div class="sub">FLIGHT &amp; GROUND OPERATIONS</div></div></div>
-    <div class="pill">BETA 0.1.1 · LABORATÓRIO DE TESTES</div>
+    <div class="pill">BETA 0.1.8 · LABORATÓRIO DE TESTES</div>
     <p style="margin:17px 0 0;color:#f0eafd">Esta é a primeira página do repositório Beta. Ela testa a comunicação entre o V-OPS e o complemento do navegador. Não altera nem envia formulários.</p>
   </header>
   <section class="section">
@@ -28,7 +28,7 @@
     <p class="muted" id="device-summary">Identificando seu dispositivo…</p>
     <div id="platform-help" class="muted"></div>
     <div class="actions" id="platform-actions"></div>
-    <div class="notice">Para o primeiro teste, use Firefox no Android ou Chrome/Opera GX no computador. O iPhone ficará para a segunda rodada, depois de validar o fluxo básico.</div>
+    <div class="notice">O assistente foi preparado para computador, Android e Safari no iPhone/iPad. A disponibilidade do complemento varia conforme o navegador; veja as opções compatíveis abaixo.</div>
   </section>
   <section class="section">
     <h2>2. Instalar V-OPS Assistant</h2>
@@ -65,7 +65,7 @@
     <p class="muted">Abra este endereço no mesmo navegador e no mesmo perfil em que o V-OPS Beta está aberto.</p>
     <div class="code">modec.sharepoint.com · Lista Status de Voos · MV23</div>
     <div class="actions"><a class="btn alt" target="_blank" rel="noopener noreferrer" href="https://modec.sharepoint.com/teams/TT-Jacarepagu-MV23/_layouts/15/listform.aspx?PageType=8&amp;ListId=%7B7DF668AF-10ED-41F0-B197-60DA80BCE846%7D&amp;RootFolder=%2Fteams%2FTT-Jacarepagu-MV23%2FLists%2FStatus%20de%20Voos">Abrir SharePoint MV23</a></div>
-    <div class="notice warn"><b>Modo seguro:</b> o assistente apenas mostra os dados fictícios em um painel sobre a página. Ele não preenche campos, não clica em salvar e não envia formulários.</div>
+    <div class="notice warn"><b>Modo de teste:</b> os campos só são alterados depois de clicar em Preencher. O print só é selecionado depois da sua escolha e do recorte. O assistente nunca clica em Salvar nem envia o formulário.</div>
   </section>
   <section class="section">
     <h2>Diagnóstico</h2>
@@ -76,7 +76,7 @@
       <div class="check"><span>Destino MV23</span><span class="tag good">Configurado</span></div>
     </div>
   </section>
-  <footer>V-OPS Assistant Beta 0.1.1 · Nenhuma credencial é solicitada ou armazenada.</footer>
+  <footer>V-OPS Assistant Beta 0.1.8 · Nenhuma credencial é solicitada ou armazenada.</footer>
 </main>
 <script>
 (function(){
@@ -95,18 +95,69 @@
   firefox:'https://addons.mozilla.org/pt-BR/firefox/addon/tampermonkey/',
   chrome:'https://chromewebstore.google.com/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo',
   opera:'https://addons.opera.com/en/extensions/details/tampermonkey/',
+  edge:'https://microsoftedge.microsoft.com/addons/detail/iikmkjmpaadaobahmlepeloendndfphd',
   ios:'https://apps.apple.com/app/tampermonkey/id6738342400'
  };
  let title='',body='',actions=[];
- if(ios){title='iPhone/iPad';body='O fluxo para Safari ainda não faz parte deste primeiro teste. Não instale nada agora. Vamos validar primeiro Android e computador e depois preparar uma versão específica para iOS.';}
- else if(android&&!firefox){title='Android · navegador atual';body='Para este protótipo, use Firefox para Android. Instale-o e abra novamente esta página pelo Firefox. O teste ainda não foi validado no Chrome Android ou Samsung Internet.';actions=[['Instalar Firefox', 'https://play.google.com/store/apps/details?id=org.mozilla.firefox']];}
- else if(android&&firefox){title='Android · Firefox';body='Instale Tampermonkey pela loja oficial do Firefox. Depois volte a esta página e instale o V-OPS Assistant.';actions=[['Instalar Tampermonkey',links.firefox]];}
- else if(opera){title='Computador · Opera GX';body='Instale Tampermonkey pela loja oficial do Opera e depois volte a esta página.';actions=[['Instalar Tampermonkey',links.opera]];}
- else if(firefox){title='Computador · Firefox';body='Instale Tampermonkey pela loja oficial do Firefox e depois volte a esta página.';actions=[['Instalar Tampermonkey',links.firefox]];}
- else {title='Computador · '+(edge?'Microsoft Edge':chrome?'Google Chrome':'navegador Chromium');body='Instale Tampermonkey pela loja oficial do Chrome/Chromium. Depois volte a esta página.';actions=[['Instalar Tampermonkey',links.chrome]];}
- $('device-summary').textContent=title+' identificado.';$('platform-help').textContent=body;
+ if(ios){
+  title='iPhone/iPad';
+  body='Use o Safari com o Tampermonkey para iOS. Depois de instalar o app, habilite a extensão nas configurações do Safari e permita o acesso aos sites do V-OPS Beta e SharePoint MODEC.';
+  actions=[['Instalar Tampermonkey para Safari',links.ios]];
+ } else if(android && /EdgA/i.test(ua)){
+  title='Android · Microsoft Edge';
+  body='O Tampermonkey disponibiliza versão para Edge Android. Instale a extensão pela loja do Edge, volte a esta página e instale o V-OPS Assistant.';
+  actions=[['Tampermonkey para Edge Android',links.edge]];
+ } else if(android && /Firefox/i.test(ua)){
+  title='Android · Firefox';
+  body='O Firefox para Android aceita o Tampermonkey. Instale o complemento pela loja oficial e depois instale o V-OPS Assistant.';
+  actions=[['Tampermonkey para Firefox Android',links.firefox]];
+ } else if(android){
+  title='Android · navegador atual';
+  body='Este navegador não está na lista oficial de instalações móveis do Tampermonkey. Para o teste, use Microsoft Edge Android ou Firefox Android. Chrome Android e Samsung Internet ainda não fazem parte da nossa matriz validada.';
+  actions=[['Usar Microsoft Edge Android', 'https://play.google.com/store/apps/details?id=com.microsoft.emmx'],['Usar Firefox Android','https://play.google.com/store/apps/details?id=org.mozilla.firefox']];
+ } else if(opera){
+  title='Computador · Opera GX';
+  body='Instale Tampermonkey pela loja oficial do Opera. Depois volte a esta página e instale o V-OPS Assistant.';
+  actions=[['Tampermonkey para Opera',links.opera]];
+ } else if(firefox){
+  title='Computador · Firefox';
+  body='Instale Tampermonkey pela loja oficial do Firefox e depois volte a esta página.';
+  actions=[['Tampermonkey para Firefox',links.firefox]];
+ } else if(edge){
+  title='Computador · Microsoft Edge';
+  body='Instale Tampermonkey pela loja oficial do Edge. Caso o navegador bloqueie a execução de userscripts, habilite “Permitir User Scripts” ou o Modo de Desenvolvedor nas configurações da extensão.';
+  actions=[['Tampermonkey para Edge',links.edge]];
+ } else {
+  title='Computador · Google Chrome/Chromium';
+  body='Instale Tampermonkey pela loja oficial do Chrome. Em versões recentes, habilite “Permitir User Scripts” ou o Modo de Desenvolvedor nas configurações da extensão.';
+  actions=[['Tampermonkey para Chrome',links.chrome]];
+ }
+ $('device-summary').textContent=title+' identificado.';
+ $('platform-help').textContent=body;
  actions.forEach(([label,url])=>{const a=document.createElement('a');a.className='btn alt';a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=label;$('platform-actions').appendChild(a)});
- function fire(name,detail){window.dispatchEvent(new CustomEvent(name,{detail:JSON.stringify(detail||{})}));}
+ const bridgeId='vops-assistant-bridge-v1';
+ let bridgeSeq=0;
+ const bridgeHandlers=new Map();
+ function bridgeNode(){
+  let node=document.getElementById(bridgeId);
+  if(!node){node=document.createElement('div');node.id=bridgeId;node.hidden=true;node.setAttribute('aria-hidden','true');(document.documentElement||document.body).appendChild(node);}
+  return node;
+ }
+ const bridge=bridgeNode();
+ const bridgeObserver=new MutationObserver(()=>{
+  const raw=bridge.getAttribute('data-vops-response');
+  if(!raw)return;
+  let msg;try{msg=JSON.parse(raw)}catch(_){return;}
+  if(!msg||!msg.name)return;
+  const callback=bridgeHandlers.get(msg.name);
+  if(callback)callback({detail:JSON.stringify(msg.detail||{})});
+ });
+ bridgeObserver.observe(bridge,{attributes:true,attributeFilter:['data-vops-response']});
+ function fire(name,detail){
+  const id=String(Date.now())+'-'+(++bridgeSeq);
+  bridge.setAttribute('data-vops-request',JSON.stringify({id,name,detail:detail||{}}));
+ }
+ function onAssistant(name,callback){bridgeHandlers.set(name,callback);}
  function status(id,msg,kind){const el=$(id);el.textContent=msg;el.className='status'+(kind?' '+kind:'');}
  function tag(id,msg,good){const el=$(id);el.textContent=msg;el.className='tag'+(good?' good':'');}
  let pingTimer,sendTimer;
@@ -118,16 +169,16 @@
    status('ping-status','Nenhuma resposta. Confirme se Tampermonkey está instalado, habilitado e se o script foi instalado.','warn');
    tag('check-manager','Não detectado',false);
   },2500);
-  fire('vops-assistant-ping',{source:'vops-beta-0.1.1'});
+  fire('vops-assistant-ping',{source:'vops-beta-0.1.8'});
  });
- window.addEventListener('vops-assistant-pong',ev=>{clearTimeout(pingTimer);let d={};try{d=JSON.parse(ev.detail||'{}')}catch(_){}status('ping-status','Assistente ativo · '+(d.manager||'gerenciador detectado')+' · versão '+(d.version||'0.1.1'),'ok');tag('check-manager','Ativo',true);tag('check-bridge','Conectado',true);});
+ onAssistant('vops-assistant-pong',ev=>{clearTimeout(pingTimer);let d={};try{d=JSON.parse(ev.detail||'{}')}catch(_){}status('ping-status','Assistente ativo · '+(d.manager||'gerenciador detectado')+' · versão '+(d.version||'0.1.8'),'ok');tag('check-manager','Ativo',true);tag('check-bridge','Conectado',true);});
  $('send-demo').addEventListener('click',()=>{
-  const payload={schema:'vops-assistant-demo/1',mode:'DEMO',createdAt:Date.now(),expiresAt:Date.now()+15*60*1000,target:{company:'MODEC',unit:'MV23',listId:'7DF668AF-10ED-41F0-B197-60DA80BCE846'},fields:{atendimento:'DEMO-VOPS-0001',dataVoo:'2099-01-01',unidade:'MV23 - FPSP',aeronave:'DEMO-000',modelo:'DADO FICTÍCIO',companhia:'TESTE',vooDe:'00:00',checkin:'00:00',decolagem:'00:00',preposto:'USUÁRIO DE TESTE',observacoes:'DADOS FICTÍCIOS. NÃO ENVIAR.'}};
+  const payload={schema:'vops-assistant-demo/1',mode:'DEMO',createdAt:Date.now(),expiresAt:Date.now()+15*60*1000,target:{company:'MODEC',unit:'MV23',listId:'7DF668AF-10ED-41F0-B197-60DA80BCE846'},fields:{atendimento:'DEMO-VOPS-0001',dataVoo:'2099-01-01T00:00',tipoVoo:'Regular',unidade:'MV23 - FPSP',aeronave:'DEMO-000',modelo:'DADO FICTÍCIO',companhia:'TESTE',troca:'0 x 0',malote:'Não',descMalote:'Não se aplica - teste fictício.',noShow:'Não',descNoShow:'Não se aplica - teste fictício.',material:'Não',descMaterial:'Não se aplica - teste fictício.',decolagem:'2099-01-01T00:00',pouso:'2099-01-01T02:40',preposto:'USUÁRIO DE TESTE',observacoes:'DADOS FICTÍCIOS. NÃO ENVIAR.',transferido:'Não',desembarque:'Aguardando print DEMO'}};
   status('send-status','Enviando dados fictícios ao assistente…');fire('vops-assistant-send-demo',payload);clearTimeout(sendTimer);sendTimer=setTimeout(()=>status('send-status','Sem confirmação. Verifique se o assistente está ativo.','warn'),2500);
  });
- window.addEventListener('vops-assistant-demo-saved',ev=>{clearTimeout(sendTimer);let d={};try{d=JSON.parse(ev.detail||'{}')}catch(_){}if(d.ok){status('send-status','Pacote DEMO armazenado neste navegador. Agora abra o SharePoint MV23.','ok');tag('check-payload','Armazenado',true);}else status('send-status','Não foi possível armazenar o pacote: '+(d.error||'erro desconhecido'),'err');});
- $('clear-demo').addEventListener('click',()=>{fire('vops-assistant-clear-demo',{source:'vops-beta-0.1.1'});status('send-status','Pedido de limpeza enviado.');tag('check-payload','Limpeza solicitada',false);});
- window.addEventListener('vops-assistant-demo-cleared',()=>{status('send-status','Pacote fictício removido.','ok');tag('check-payload','Limpo',true);});
+ onAssistant('vops-assistant-demo-saved',ev=>{clearTimeout(sendTimer);let d={};try{d=JSON.parse(ev.detail||'{}')}catch(_){}if(d.ok){status('send-status','Pacote DEMO armazenado neste navegador. Agora abra o SharePoint MV23.','ok');tag('check-payload','Armazenado',true);}else status('send-status','Não foi possível armazenar o pacote: '+(d.error||'erro desconhecido'),'err');});
+ $('clear-demo').addEventListener('click',()=>{fire('vops-assistant-clear-demo',{source:'vops-beta-0.1.8'});status('send-status','Pedido de limpeza enviado.');tag('check-payload','Limpeza solicitada',false);});
+ onAssistant('vops-assistant-demo-cleared',()=>{status('send-status','Pacote fictício removido.','ok');tag('check-payload','Limpo',true);});
 })();
 </script>
 </body></html>

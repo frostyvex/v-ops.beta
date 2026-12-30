@@ -3,7 +3,7 @@
 // @namespace    https://frostyvex.github.io/vops-assistant
 // @updateURL    https://frostyvex.github.io/v-ops.beta/assistant/vops-assistant.user.js
 // @downloadURL  https://frostyvex.github.io/v-ops.beta/assistant/vops-assistant.user.js
-// @version      0.1.6
+// @version      0.1.8
 // @description  Assistente Beta V-OPS MV23: ponte de comunicação multiplataforma, preenchimento e anexo; nunca salva.
 // @match        https://frostyvex.github.io/*
 // @match        https://modec.sharepoint.com/teams/TT-Jacarepagu-MV23/*
@@ -21,7 +21,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '0.1.6';
+  const VERSION = '0.1.8';
   const STORE_KEY = 'vops-assistant-demo-payload-v1';
   const BETA_PAGE = document.querySelector('meta[name="vops-assistant-beta"][content="true"]') !== null || (location.hostname === 'frostyvex.github.io' && /^\/v-ops\.beta(?:\/|$)/i.test(location.pathname));
   const SHAREPOINT_HOST = location.hostname === 'modec.sharepoint.com';
@@ -46,21 +46,54 @@
     throw new Error('Armazenamento do gerenciador indisponível.');
   }
 
-  // Ponte explícita por postMessage: evita depender de CustomEvent entre
-  // o contexto isolado do userscript e o contexto da página (Firefox Android).
+  // Ponte DOM por atributos observados. Evita depender de postMessage/CustomEvent
+  // entre o contexto isolado do userscript e o JavaScript da página.
+  const BRIDGE_ID = 'vops-assistant-bridge-v1';
+  const bridgeHandlers = new Map();
+  let bridgeLastRequest = '';
+
+  function bridgeNode() {
+    let node = document.getElementById(BRIDGE_ID);
+    if (!node) {
+      node = document.createElement('div');
+      node.id = BRIDGE_ID;
+      node.hidden = true;
+      node.setAttribute('aria-hidden', 'true');
+      (document.documentElement || document.body).appendChild(node);
+    }
+    return node;
+  }
+
+  const bridge = BETA_PAGE ? bridgeNode() : null;
+
   function emit(name, detail) {
+    if (!bridge) return;
     try {
-      window.postMessage({ __vopsAssistantBridge: 'v1', name, detail: detail || {} }, location.origin);
+      bridge.setAttribute('data-vops-response', JSON.stringify({
+        id: String(Date.now()),
+        name,
+        detail: detail || {}
+      }));
     } catch (_) {}
   }
 
   function listen(name, callback) {
-    window.addEventListener('message', event => {
-      if (event.source !== window || event.origin !== location.origin) return;
-      const data = event.data;
-      if (!data || data.__vopsAssistantBridge !== 'v1' || data.name !== name) return;
-      callback({ detail: JSON.stringify(data.detail || {}) });
-    });
+    if (!bridge) return;
+    bridgeHandlers.set(name, callback);
+    if (!bridge.__vopsObserverStarted) {
+      bridge.__vopsObserverStarted = true;
+      const observer = new MutationObserver(() => {
+        const raw = bridge.getAttribute('data-vops-request');
+        if (!raw || raw === bridgeLastRequest) return;
+        bridgeLastRequest = raw;
+        let message;
+        try { message = JSON.parse(raw); } catch (_) { return; }
+        if (!message || !message.name) return;
+        const handler = bridgeHandlers.get(message.name);
+        if (handler) handler({ detail: JSON.stringify(message.detail || {}) });
+      });
+      observer.observe(bridge, { attributes: true, attributeFilter: ['data-vops-request'] });
+    }
   }
 
   function parseDetail(event) {
