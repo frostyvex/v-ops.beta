@@ -1,8 +1,10 @@
 // ==UserScript==
 // @name         V-OPS Assistant Beta
 // @namespace    https://frostyvex.github.io/vops-assistant
-// @version      0.1.2
-// @description  Protótipo DEMO de comunicação entre o V-OPS Beta e a lista SharePoint MODEC MV23. Não preenche nem envia formulários.
+// @updateURL    https://frostyvex.github.io/v-ops.beta/assistant/vops-assistant.user.js
+// @downloadURL  https://frostyvex.github.io/v-ops.beta/assistant/vops-assistant.user.js
+// @version      0.1.3
+// @description  Assistente Beta do V-OPS para a lista SharePoint MODEC MV23. Preenche somente campos de texto mapeados após comando; nunca salva ou envia.
 // @match        https://frostyvex.github.io/*
 // @match        https://modec.sharepoint.com/teams/TT-Jacarepagu-MV23/*
 // @run-at       document-idle
@@ -19,7 +21,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '0.1.2';
+  const VERSION = '0.1.3';
   const STORE_KEY = 'vops-assistant-demo-payload-v1';
   const BETA_PAGE = document.querySelector('meta[name="vops-assistant-beta"][content="true"]') !== null;
   const SHAREPOINT_HOST = location.hostname === 'modec.sharepoint.com';
@@ -137,7 +139,8 @@
           checkin: '00:00',
           decolagem: '00:00',
           preposto: 'USUÁRIO DE TESTE',
-          observacoes: 'DADOS FICTÍCIOS. NÃO ENVIAR.'
+          observacoes: 'DADOS FICTÍCIOS. NÃO ENVIAR.',
+          desembarque: 'DESEMBARQUE FICTÍCIO - NÃO ENVIAR'
         }
       };
 
@@ -189,10 +192,10 @@
       .brand{font-weight:800;font-size:14px}.beta{font-size:10px;border:1px solid #ffffff80;border-radius:999px;padding:3px 7px}
       .body{padding:13px 14px}.warning{background:#513d1d;color:#ffe5b5;border:1px solid #97713a;padding:8px 9px;border-radius:9px;font-weight:800;font-size:11px;letter-spacing:.02em}
       .muted{color:#d1c6e1;font-size:11px;margin:8px 0}.rows{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}.item{background:#342747;border:1px solid #514064;border-radius:8px;padding:7px;min-width:0}.k{color:#c0afd9;font-size:10px}.v{font-weight:700;overflow-wrap:anywhere;font-size:12px;margin-top:2px}
-      .result{margin-top:10px;background:#173b32;color:#c7f6e8;border-radius:8px;padding:8px;font-size:11px}.actions{display:flex;gap:8px;margin-top:10px}.btn{border:0;border-radius:9px;padding:9px 11px;font-weight:800;cursor:pointer;font-size:12px}.clear{background:#A78BFA;color:#211A2E}.close{background:#493c59;color:#fff}.empty{padding:14px;color:#e1d9ec}.hidden{display:none!important}
+      .result{margin-top:10px;background:#173b32;color:#c7f6e8;border-radius:8px;padding:8px;font-size:11px}.actions{display:flex;gap:8px;margin-top:10px}.btn{border:0;border-radius:9px;padding:9px 11px;font-weight:800;cursor:pointer;font-size:12px}.btn:disabled{opacity:.55;cursor:wait}.fill{background:#65DCC0;color:#211A2E;width:100%}.clear{background:#A78BFA;color:#211A2E}.close{background:#493c59;color:#fff}.fill-result{margin-top:8px;background:#30233e;border:1px solid #514064;border-radius:8px;padding:8px;color:#e8def6;font-size:11px;line-height:1.45}.empty{padding:14px;color:#e1d9ec}.hidden{display:none!important}
     </style>
     <div class="panel" role="status" aria-live="polite">
-      <div class="head"><span class="brand">V-OPS Assistant</span><span class="beta">BETA 0.1.2 · TESTE</span></div>
+      <div class="head"><span class="brand">V-OPS Assistant</span><span class="beta">BETA 0.1.3 · TESTE</span></div>
       <div class="body" id="content"><div class="empty">Verificando se há um pacote fictício aguardando…</div></div>
     </div>`;
 
@@ -200,6 +203,123 @@
     return String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
     }[ch]));
+  }
+
+  function normalizeLabel(value) {
+    return String(value || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/\*/g, '')
+      .replace(/\s+/g, ' ')
+      .replace(/\s*:\s*$/, '')
+      .trim()
+      .toLocaleLowerCase('pt-BR');
+  }
+
+  function isVisibleElement(element) {
+    if (!element || !element.isConnected) return false;
+    const style = window.getComputedStyle(element);
+    return style.display !== 'none' && style.visibility !== 'hidden' && element.getClientRects().length > 0;
+  }
+
+  function isTextEntry(element) {
+    if (!element || element.disabled || element.readOnly) return false;
+    if (element.tagName === 'TEXTAREA') return true;
+    if (element.tagName !== 'INPUT') return false;
+    return ['text', 'search', 'email', 'tel', 'url'].includes(String(element.type || 'text').toLowerCase());
+  }
+
+  const FIELD_CONTROL_SELECTOR = 'input:not([type="hidden"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]), textarea, select, [role="combobox"], [contenteditable="true"]';
+
+  function findControlForLabel(labelText) {
+    const expected = normalizeLabel(labelText);
+
+    // 1) Associação HTML padrão: <label for="...">.
+    const labels = Array.from(document.querySelectorAll('label, [data-automation-id*="Label"], [class*="ms-Label"], [role="label"], span, div'))
+      .filter(node => normalizeLabel(node.innerText || node.textContent) === expected && isVisibleElement(node));
+
+    for (const label of labels) {
+      const forId = label.htmlFor || label.getAttribute('for');
+      if (forId) {
+        const linked = document.getElementById(forId);
+        if (linked && isVisibleElement(linked)) return linked;
+      }
+
+      // 2) Procura o controle no contêiner mais próximo que tenha apenas um campo.
+      let parent = label;
+      for (let depth = 0; parent && depth < 8; depth++, parent = parent.parentElement) {
+        const controls = Array.from(parent.querySelectorAll(FIELD_CONTROL_SELECTOR)).filter(isVisibleElement);
+        if (controls.length === 1) return controls[0];
+        if (controls.length > 1) break;
+      }
+    }
+
+    // 3) Alternativa para controles Fluent/SharePoint ligados por aria-label.
+    const controls = Array.from(document.querySelectorAll(FIELD_CONTROL_SELECTOR)).filter(isVisibleElement);
+    for (const control of controls) {
+      const aria = normalizeLabel(control.getAttribute('aria-label'));
+      const placeholder = normalizeLabel(control.getAttribute('placeholder'));
+      const labelledBy = String(control.getAttribute('aria-labelledby') || '').split(/\s+/).filter(Boolean)
+        .map(id => document.getElementById(id))
+        .filter(Boolean)
+        .map(node => normalizeLabel(node.innerText || node.textContent));
+      if (aria === expected || placeholder === expected || labelledBy.includes(expected)) return control;
+    }
+
+    return null;
+  }
+
+  function setTextControlValue(control, value) {
+    const prototype = Object.getPrototypeOf(control);
+    const descriptor = Object.getOwnPropertyDescriptor(prototype, 'value');
+    if (descriptor && typeof descriptor.set === 'function') descriptor.set.call(control, value);
+    else control.value = value;
+
+    // Dispara os eventos que os formulários React/Fluent usam para reconhecer alterações.
+    control.dispatchEvent(new Event('input', { bubbles: true }));
+    control.dispatchEvent(new Event('change', { bubbles: true }));
+    control.style.outline = '2px solid #65DCC0';
+    control.style.outlineOffset = '1px';
+    control.setAttribute('data-vops-assistant-filled', 'true');
+  }
+
+  function fillMappedTextFields(fields) {
+    const mappings = [
+      { label: 'Preposto Responsável 1', key: 'preposto' },
+      { label: 'Aeronave', key: 'aeronave' },
+      { label: 'Nº Atendimento do Voo', key: 'atendimento' },
+      { label: 'Cia Aérea', key: 'companhia' },
+      { label: 'Tipo de Aeronave e Modelo', key: 'modelo' },
+      { label: 'Desembarque', key: 'desembarque' },
+      { label: 'Observações', key: 'observacoes' }
+    ];
+
+    const filled = [];
+    const missing = [];
+    const unsupported = [];
+
+    for (const mapping of mappings) {
+      const value = fields && fields[mapping.key];
+      if (value == null || String(value).trim() === '') {
+        missing.push(`${mapping.label} (sem dado no pacote)`);
+        continue;
+      }
+
+      const control = findControlForLabel(mapping.label);
+      if (!control) {
+        missing.push(mapping.label);
+        continue;
+      }
+      if (!isTextEntry(control)) {
+        unsupported.push(mapping.label);
+        continue;
+      }
+
+      setTextControlValue(control, String(value));
+      filled.push(mapping.label);
+    }
+
+    return { total: mappings.length, filled, missing, unsupported };
   }
 
   async function render() {
@@ -217,11 +337,37 @@
     ).join('');
 
     box.innerHTML = `
-      <div class="warning">DADOS FICTÍCIOS · NÃO PREENCHER · NÃO ENVIAR</div>
+      <div class="warning">DADOS FICTÍCIOS · PREENCHIMENTO SOB COMANDO · NÃO ENVIAR</div>
       <div class="muted">${match ? 'Lista MV23 reconhecida. O pacote de teste chegou ao formulário correto.' : 'A lista aberta não corresponde ao destino do pacote de teste MV23.'}</div>
       <div class="rows">${rows}</div>
-      <div class="result">${match ? '✓ Comunicação V-OPS → assistente → SharePoint confirmada.' : '⚠ Confira se abriu a lista MV23 correta.'}<br>Este protótipo não altera os campos da página.</div>
+      <div class="result">${match ? '✓ Comunicação V-OPS → assistente → SharePoint confirmada.' : '⚠ Confira se abriu a lista MV23 correta.'}<br>Os campos só serão alterados quando você clicar no botão abaixo. O assistente nunca clica em Salvar.</div>
+      <div class="actions"><button class="btn fill" id="fill" ${match ? '' : 'disabled'}>Preencher 7 campos de texto</button></div>
+      <div class="fill-result" id="fill-result">Pronto para preencher somente os 7 campos de texto mapeados. Datas, horários, menus de escolha, anexos e Salvar não serão alterados.</div>
       <div class="actions"><button class="btn clear" id="clear">Limpar dados de teste</button><button class="btn close" id="hide">Ocultar</button></div>`;
+
+    root.getElementById('fill').addEventListener('click', () => {
+      const button = root.getElementById('fill');
+      const output = root.getElementById('fill-result');
+      button.disabled = true;
+      button.textContent = 'Preenchendo…';
+
+      try {
+        const result = fillMappedTextFields(payload.fields || {});
+        const lines = [`Preenchidos: ${result.filled.length} de ${result.total} campos.`];
+        if (result.filled.length) lines.push(`✓ ${result.filled.join(' · ')}`);
+        if (result.missing.length) lines.push(`Não localizados/sem dado: ${result.missing.join(' · ')}`);
+        if (result.unsupported.length) lines.push(`Tipo de controle não suportado: ${result.unsupported.join(' · ')}`);
+        lines.push('Nenhum menu de escolha, data, horário ou anexo foi alterado. O botão Salvar não foi acionado.');
+        output.textContent = lines.join('\n');
+        output.style.whiteSpace = 'pre-line';
+        button.textContent = result.filled.length ? 'Preenchimento executado' : 'Tentar preencher novamente';
+      } catch (error) {
+        output.textContent = `Não foi possível preencher: ${String(error?.message || error)}. Nenhum envio foi realizado.`;
+        button.textContent = 'Tentar novamente';
+      } finally {
+        button.disabled = false;
+      }
+    });
 
     root.getElementById('clear').addEventListener('click', async () => {
       await gmDelete(STORE_KEY);
