@@ -1,4 +1,4 @@
-# V-OPS Assistant Beta 0.3.3
+# V-OPS Assistant Beta 0.3.4
 
 Instalado pelo laboratório `../assistant-lab.html`.
 

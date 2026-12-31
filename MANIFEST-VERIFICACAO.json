@@ -1,19 +1,19 @@
 {
   "package": "V-OPS Beta Full App + V-Drops + Assistant Beta",
-  "app_version": "4.35.4",
+  "app_version": "4.35.5",
   "vdrops_version": "0.1.3",
-  "assistant_version": "0.3.3",
+  "assistant_version": "0.3.4",
   "repository": "frostyvex/v-ops.beta",
   "publish_root_only": true,
   "production_repository": "frostyvex/v-ops",
   "do_not_publish_to_production": true,
   "firebase_mode": "local_only",
-  "file_count": 178,
+  "file_count": 119,
   "files": [
     {
-      "path": ".nojekyll",
-      "size_bytes": 0,
-      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      "path": ".github/workflows/jekyll-gh-pages.yml",
+      "size_bytes": 1409,
+      "sha256": "fd3d53d4ebbbfc6b7616ca857a63e157aaabcdc6dba0673e622894358db033f8"
     },
     {
       "path": "CICLO-BETA-PARA-PRODUCAO.md",
@@ -29,6 +29,11 @@
       "path": "EXEMPLOS-PLANILHA-OPERACIONAL.tsv",
       "size_bytes": 822,
       "sha256": "879cf25c8be3ce04f4c259bc79df230eaa8faf2533e8a2c035e35dcbfc251a37"
+    },
+    {
+      "path": "INSTALACAO-LEIGA.md",
+      "size_bytes": 2153,
+      "sha256": "6a8a969275e572c9f9f4e6a0822af8763425203abb98866581322dd0e9203691"
     },
     {
       "path": "INSTRUCOES-ATUALIZACAO-4.32.0.md",
@@ -73,7 +78,7 @@
     {
       "path": "LEIA-ME.txt",
       "size_bytes": 730,
-      "sha256": "dd4d1663c6b71475a2c0c0837b568ffe2998502cca18902e0360919323f31b65"
+      "sha256": "a135a9459a215b115b86dc1311544b962476ce11cfc2cace817f88662bacdae2"
     },
     {
       "path": "LICENSE-pdfjs.txt",
@@ -141,94 +146,44 @@
       "sha256": "7afe719b57fdfc2fd44acdbcbe3a41fdb477fc62bb47879e83946f68ded3e504"
     },
     {
+      "path": "NOTAS-VOPS-4.35.5.md",
+      "size_bytes": 1144,
+      "sha256": "250239b5dcee637ddd7e3d60b41327b6de5429e8a561a1955727a924d1983c00"
+    },
+    {
       "path": "PACOTE-VERSION.json",
       "size_bytes": 1247,
-      "sha256": "f48e2b0d4da2e82cd5c6369939442cff5880fede7871ccbe1fb7190881cc668b"
+      "sha256": "379fe63a1bd1348aca5075fed98d80005eb7cc25baf7998c161fab178f13bbcc"
     },
     {
       "path": "PUBLICAR-NO-GITHUB.txt",
-      "size_bytes": 2090,
-      "sha256": "88ca328f9579fb594689af93d2fc4597733faecd694ac7e1f48e3a88565e06f3"
+      "size_bytes": 1474,
+      "sha256": "18417ce1d927dec8f38caa0cb6512c95697b92adbc1522c5d2f57d33c5995f61"
     },
     {
       "path": "README-INSTALACAO.txt",
-      "size_bytes": 870,
-      "sha256": "0fe48295f9b7b3e4c04d7bebfaaede24809f94bf57957261cc2a0fd9970f43a9"
+      "size_bytes": 2674,
+      "sha256": "77d7d56de9aa0d14d784b6ba9f506f5399447b253c1ec90e49736eeb73682df2"
     },
     {
       "path": "README-INTEGRACAO.md",
-      "size_bytes": 2188,
-      "sha256": "ca7d8eb08e9fc2768127e5d9eb388f79fe316037e0c9668ad125459356d48d56"
+      "size_bytes": 680,
+      "sha256": "b5201b0829701945060f8df1fe0d29619c55cb2c1b5d0fc2a77b639d55733d7e"
     },
     {
       "path": "README-PRIMEIRO-TESTE.md",
-      "size_bytes": 2330,
-      "sha256": "cc4c38557cae512294c4db437fe68aa88d474afb63acec5e9b8f94f144d4669b"
-    },
-    {
-      "path": "README-V-DROPS-0.1.0.md",
-      "size_bytes": 2810,
-      "sha256": "9582a76e02df742b5ccd5ca2961e76518f7a2d657bfdff8d1dc97d7a4bf2af7a"
-    },
-    {
-      "path": "README-V-DROPS-0.1.1.md",
-      "size_bytes": 137,
-      "sha256": "a2204d7c33b3860b90b6a156433e5e0f9c14a386e3e99472d40666ced7084910"
-    },
-    {
-      "path": "README-V-DROPS-0.1.2.md",
-      "size_bytes": 1116,
-      "sha256": "046f6f0179b9f9f18defc44f30b7bb2dbef4cef95b97307e4508f94cac509289"
-    },
-    {
-      "path": "README-V-DROPS-0.1.3.md",
-      "size_bytes": 1162,
-      "sha256": "a5a18d692077cb425d17d18d84279e8c2231cfa7914b1a5a17dd64c701c50709"
+      "size_bytes": 847,
+      "sha256": "27e161d1ba5a5f7f70b14399837941628737848e65dacb3816b4c810d74e7ddc"
     },
     {
       "path": "README.md",
-      "size_bytes": 2017,
-      "sha256": "a13073d2cc60dbf474b5c0497114c6129b44b91cdbaefdbc7cadbc3b788625c4"
+      "size_bytes": 395,
+      "sha256": "cac17c243f478fb8dc463bb9b8fc669ca7ab4a140b3cdd5d82f48c63d5ac765d"
     },
     {
-      "path": "RELATORIO-TESTES-4.32.0.md",
-      "size_bytes": 3354,
-      "sha256": "f8fcc96f0af845f75dcdc61681a1f4e101ccf2a27166547cfb16c74baa7574d6"
-    },
-    {
-      "path": "RELATORIO-TESTES-4.33.0.md",
-      "size_bytes": 1918,
-      "sha256": "da43aa85ccfab2301b2e091117f9fa5ff7149d9b795cc5e43b704995f96a4000"
-    },
-    {
-      "path": "RELATORIO-TESTES-4.34.0.md",
-      "size_bytes": 2032,
-      "sha256": "c519cef136c406d02ae8d2703329cd7a6cd6f320b139f784b06735fdfedefc09"
-    },
-    {
-      "path": "RELATORIO-TESTES-4.34.1.md",
-      "size_bytes": 1361,
-      "sha256": "e9b4ec7c9e5ea6f4a5acf6c1052fe3f9cc4a2df18e92e027c10e25b89135897f"
-    },
-    {
-      "path": "RELATORIO-TESTES-4.34.2.md",
-      "size_bytes": 2025,
-      "sha256": "5e0b2cba0622e94fbfa1d1d77284805dfba4197f3a8c16253664757aba1c409d"
-    },
-    {
-      "path": "RELATORIO-TESTES-4.34.3.md",
-      "size_bytes": 1241,
-      "sha256": "e9c8a36637c58b07dc85137a6c97b636b9812ad0047e265bba8a110a270c0f31"
-    },
-    {
-      "path": "RELATORIO-TESTES-4.35.0.md",
-      "size_bytes": 2362,
-      "sha256": "db5485609b7d3fbe999ef9d07c9ae0d402eb8048e9b08a9b4ec35af5e74ea605"
-    },
-    {
-      "path": "RELATORIO-TESTES-4.35.1.md",
-      "size_bytes": 1718,
-      "sha256": "c020734489fc7ccfba82d1b42f8839521b7eaf7e9046c19d64c8dbd442782ee3"
+      "path": "README.txt",
+      "size_bytes": 2193,
+      "sha256": "ebd7fcaf8f68b69ae5c94288ce13a599d998f204d8d72901560d376391cd557a"
     },
     {
       "path": "apple-touch-icon-v2.png",
@@ -271,34 +226,49 @@
       "sha256": "302bdd7e9d419009543db799de6d25c63cf156b3f10c195d6775393e84044313"
     },
     {
-      "path": "assistant/README.md",
-      "size_bytes": 428,
-      "sha256": "de6b1d40233a6b0428a244edf7c2b885f83d6a59bef7093e4ff64422cdc42a09"
-    },
-    {
-      "path": "assistant/vops-assistant.user.js",
-      "size_bytes": 83063,
-      "sha256": "bcff5f66dbe2b2ea3d212729e066718f530947d727a9753af3fa0db8eb67caa5"
-    },
-    {
-      "path": "assistant/vops-assistant.user.js.txt",
-      "size_bytes": 83063,
-      "sha256": "bcff5f66dbe2b2ea3d212729e066718f530947d727a9753af3fa0db8eb67caa5"
-    },
-    {
       "path": "assistant-beta.html",
-      "size_bytes": 30277,
-      "sha256": "46588cf2cad16f2d91cbe0e42e80f80966449466d546a2b7c68f4bd00d024d25"
+      "size_bytes": 30322,
+      "sha256": "b0d6535b2b54f776c0e26b3edaef2c74456ca8aacb13c01c38f87d53752ca7e2"
     },
     {
       "path": "assistant-lab.html",
-      "size_bytes": 30277,
-      "sha256": "46588cf2cad16f2d91cbe0e42e80f80966449466d546a2b7c68f4bd00d024d25"
+      "size_bytes": 30322,
+      "sha256": "b0d6535b2b54f776c0e26b3edaef2c74456ca8aacb13c01c38f87d53752ca7e2"
+    },
+    {
+      "path": "assistant/README.md",
+      "size_bytes": 428,
+      "sha256": "47971de34fda8069be5f1b625efdc376181a0732fa73c22f39f49af9cec3b1ac"
+    },
+    {
+      "path": "assistant/vops-assistant.user.js",
+      "size_bytes": 83379,
+      "sha256": "42b3fed60920e585df04da7a8d4cddd02d8f96000dbef9a8d3dad669ba03dfa4"
+    },
+    {
+      "path": "assistant/vops-assistant.user.js.txt",
+      "size_bytes": 83379,
+      "sha256": "42b3fed60920e585df04da7a8d4cddd02d8f96000dbef9a8d3dad669ba03dfa4"
+    },
+    {
+      "path": "beta-isolamento.js",
+      "size_bytes": 1840,
+      "sha256": "2b52d9212e8667857aeda60864209db71453c2ef96d3155e54451df0f50d7321"
+    },
+    {
+      "path": "dashboard.html",
+      "size_bytes": 13980,
+      "sha256": "5b757a950c097f936133e1fbe56e66512cde667a6ddecd1608bccd1c9af5a93f"
     },
     {
       "path": "desembarque-imagem.js",
       "size_bytes": 106622,
       "sha256": "a8a2d2326a17330d1920f667b06ccce87b70a3d976872912b63080668615b158"
+    },
+    {
+      "path": "download",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
       "path": "favicon-64-v2.png",
@@ -312,8 +282,8 @@
     },
     {
       "path": "firebase-config.js",
-      "size_bytes": 274,
-      "sha256": "a567995b36fc45bbf1647ef8d54a522d9cac0dd12562c41c26543851dbb6ba2f"
+      "size_bytes": 315,
+      "sha256": "2359d89dd71077d8acfc2db0623d7258f57ac99f3ed44225165eaa0e994117f4"
     },
     {
       "path": "firestore.rules",
@@ -362,8 +332,8 @@
     },
     {
       "path": "index.html",
-      "size_bytes": 300427,
-      "sha256": "9bde27dcdd07a4f279d56b9909a29e668bed432b84109e076ad1160b2da19d8e"
+      "size_bytes": 301160,
+      "sha256": "c346e040f6c96cd2db68bb47c3bc2a18cf5e6b8cbb6ac74105a7b10e4c025e24"
     },
     {
       "path": "manifest.webmanifest",
@@ -441,39 +411,14 @@
       "sha256": "959e1e165169b84312f8ab91c0547728d016543962ec3020ee397ba0d00f3e4d"
     },
     {
-      "path": "preview-vetores-4.34.3.html",
-      "size_bytes": 3473,
-      "sha256": "f3380672a9c6b7ee847c8993e1befe90e61f0425ccd4f7408dce1b9bab40a74d"
-    },
-    {
-      "path": "preview-vetores-4.34.3.pdf",
-      "size_bytes": 93946,
-      "sha256": "130d0dda13c2c998dc1ba519c40222fed20dde7d8c1333131989d98d2badd80d"
-    },
-    {
-      "path": "preview-vetores-4.34.3.png",
-      "size_bytes": 204493,
-      "sha256": "47a9ca7317fbc6b9bb6fd3bc182dd640bd85d33ecf4650d56ad901dc306e1307"
-    },
-    {
       "path": "splash-bg.jpg",
       "size_bytes": 18772,
       "sha256": "383e0f127a7dd46221995821f4bce188b0b87688773e7ec7014ea621f725c474"
     },
     {
-      "path": "splash-h.jpg",
-      "size_bytes": 287808,
-      "sha256": "43deeeebb837b9ad3bbc1245eb029cacec33e56b2cd93b9bc3789a6f11e9446c"
-    },
-    {
       "path": "splash-poster.jpg",
       "size_bytes": 149351,
       "sha256": "3b86dfe33fbdb725bda6670b3ec7f2720aa419f72052e6b65a5d1c67ef3508fe"
-    },
-    {
-      "path": "splash-v.jpg",
-      "size_bytes": 183203,
-      "sha256": "d259c6f8b47a474f6fb8e4fdd8b346f67866ce541bd9d3b29932d305aaa9c0ff"
     },
     {
       "path": "splash.mp4",
@@ -482,8 +427,8 @@
     },
     {
       "path": "sw.js",
-      "size_bytes": 2324,
-      "sha256": "824588e502e0e20dd9a0c8550efcda8df982c67af09a780736c07e2a5a4f1399"
+      "size_bytes": 1861,
+      "sha256": "fc9ebde26e0f5f6559ff172c30b1e30e4f4204d92cd6d8faed84e041f34320c2"
     },
     {
       "path": "tests/abas-4_12.test.py",
@@ -493,7 +438,7 @@
     {
       "path": "tests/aeronaves-4_33.test.js",
       "size_bytes": 7015,
-      "sha256": "a67a42156678b85d56dc1aada967afc6a0b791a9231559b3b3d1763dc9ca360b"
+      "sha256": "766f878739d708a3d6c8f6ca2e8da6b58c2b321ac838a130c9d179f7b41320b3"
     },
     {
       "path": "tests/ajustes-4_1.test.py",
@@ -518,7 +463,7 @@
     {
       "path": "tests/beta-isolation-4_35_4.test.js",
       "size_bytes": 1561,
-      "sha256": "31a819c720f8dc7fc798d6f3b02161a6b8895da9a9a81405122d4217837de9d8"
+      "sha256": "a5e4ca5dcc40df22cd990d8cbd325c2bd1b8eae4082e9a3fb7b2ca5e0e8118f5"
     },
     {
       "path": "tests/checkin-4_14.test.py",
@@ -563,7 +508,7 @@
     {
       "path": "tests/desembarque-assets-4_34_2.test.js",
       "size_bytes": 3680,
-      "sha256": "f5e2b9353e18be0510c7f437d983fbff0f3fe64599f9219a488ebf572ba05498"
+      "sha256": "b27a0bfc4608b0e3184dd685b89823d763ccfeca6056d7e56c6dddd2fd8c79c5"
     },
     {
       "path": "tests/desembarque-imagem-4_32.test.js",
@@ -573,12 +518,12 @@
     {
       "path": "tests/desembarque-imagem-4_34.test.js",
       "size_bytes": 9867,
-      "sha256": "ff59b44cdf1ed6acf68fb19e23f148690aacf8e7528de527bd3c6492c4dc4010"
+      "sha256": "6eaab62eb0544e5ce288cad342478ab1a82c7495e5331a2723c8f809ada66f37"
     },
     {
       "path": "tests/desembarque-legibilidade-4_34_3.test.js",
       "size_bytes": 3303,
-      "sha256": "7618dc8870e328dfe9d1f0bb4843e92c41fcbb05b8702c285e889e853088f209"
+      "sha256": "3b53b0be7dcae899eb8a0b0dfc83f1c791a2956213d2c329394bdf9b66dded8b"
     },
     {
       "path": "tests/destinos-4_8_2.test.js",
@@ -603,12 +548,17 @@
     {
       "path": "tests/faixa-voo-4_34_1.test.js",
       "size_bytes": 2559,
-      "sha256": "e2c0e6af78083686157a1569d7663f97421e46c46a09538d79ead5d7061b2912"
+      "sha256": "e62a7fd6134f1d7187ae8f27b10948e364f0b06407eefbab84fe49eed3ad1dae"
     },
     {
       "path": "tests/fretados-4_31.test.py",
       "size_bytes": 8110,
       "sha256": "623a93db8331a7dfa724e53d5e0afd2001d083811a83b84c5bbb1eeff1af1fb5"
+    },
+    {
+      "path": "tests/isolamento-4_35_5.test.py",
+      "size_bytes": 5409,
+      "sha256": "9e8124cb61948fcca9cfa933bfad85677de122e1369dcecc813a77400f3d8b4f"
     },
     {
       "path": "tests/lembretes-4_19.test.py",
@@ -631,184 +581,9 @@
       "sha256": "e770c1ce9080ff91b7abb406407424ef7832cab6f4b64c55d0d621dc8ff2c5ae"
     },
     {
-      "path": "tests/limpeza-4_11.test.py",
-      "size_bytes": 3651,
-      "sha256": "7ada0d714059aa35ecdce5f50f306a3bf91f7f2139b3eb29a9a221e104325c86"
-    },
-    {
-      "path": "tests/listas-4_28.test.js",
-      "size_bytes": 6112,
-      "sha256": "2837eb21af5b5ccef83f254459a5c6992d83b459530247c26ab42cc884ff0f5d"
-    },
-    {
-      "path": "tests/livre-4_9.test.js",
-      "size_bytes": 7451,
-      "sha256": "569fc5d7ef5429f1646a17bc4259b6b94069eca9bd4eb0bceeb0e9328454646d"
-    },
-    {
-      "path": "tests/livre-4_9.test.py",
-      "size_bytes": 14197,
-      "sha256": "012a4f119c5dac00c9299f7eff050e4937878825179bfa11ebee9d986d0c7e1f"
-    },
-    {
-      "path": "tests/manifestos/esperado.json",
-      "size_bytes": 5503,
-      "sha256": "7868a89d2bfdf32477438adde8f0b96629e80bcc3a13d5232110240235957813"
-    },
-    {
-      "path": "tests/manifestos/s01_comitiva_14h_SBMI.txt",
-      "size_bytes": 1176,
-      "sha256": "1f28abab9caf9799f5f778c5841f193193b9191fea5dd2913d11ee285591c0be"
-    },
-    {
-      "path": "tests/manifestos/s02_comitiva_08h_SBMI.txt",
-      "size_bytes": 853,
-      "sha256": "225898846697dfcec4ceb3e9df5d3311d1f9e5106bcde1b85830a359d6854a36"
-    },
-    {
-      "path": "tests/manifestos/s03_desembarque_FPIT_fretado.txt",
-      "size_bytes": 441,
-      "sha256": "a2fe0ba997fcdb76fdcccd450627a6f403cdeaf2ca3c044dc972e6ea0b1e61e6"
-    },
-    {
-      "path": "tests/manifestos/s04_embarque_FPIT_fretado.txt",
-      "size_bytes": 700,
-      "sha256": "2b5a1f9d0e2a66295273f58d298c0a7a639b8b6951dfa86d265d452c1441dc47"
-    },
-    {
-      "path": "tests/manifestos/s05_tuesday_extra_fl_chc_A.txt",
-      "size_bytes": 368,
-      "sha256": "552835c69bd3e609a0ce1e9f56e9fa8b8b4fc28e9b4a474b1345f7d8bada5e53"
-    },
-    {
-      "path": "tests/manifestos/s06_tuesday_extra_fl_chc_B.txt",
-      "size_bytes": 383,
-      "sha256": "37d32130fe48d95d59328b4a32ff5fa2a66561c1eea65300bf88194285e3403f"
-    },
-    {
-      "path": "tests/manifestos/s07_FPIB_fretado_CHC_embark.txt",
-      "size_bytes": 544,
-      "sha256": "2cbd7236f3c2d89c72a59b09fc2a29d4c1785bca2be73d4907726ac1968758f1"
-    },
-    {
-      "path": "tests/manifestos/s08_chartered_bristow_disembark.txt",
-      "size_bytes": 661,
-      "sha256": "b14cd06a6b87a3a566de1f2e6b51c06c0ac3b65c9a78e75de4f85af3d4ebb2ab"
-    },
-    {
-      "path": "tests/manifestos/s09_crew_change.txt",
-      "size_bytes": 727,
-      "sha256": "c767e896a6207596167df01e4acf4c272c8d1d10d1457cf6aa7c5b9dbf6a2879"
-    },
-    {
-      "path": "tests/manifestos/s10_disembark_briefing.txt",
-      "size_bytes": 535,
-      "sha256": "89491f5893bcd07965cf521c0fb479745b8b583c8d88c3e665b6856b52034d97"
-    },
-    {
-      "path": "tests/manifestos/s11_lista_numerada_MV32.txt",
-      "size_bytes": 300,
-      "sha256": "9e396cbe0c27b16601ba8f6faa4a0a55ae771cd439deef3d87453bcb976eca71"
-    },
-    {
-      "path": "tests/manual.test.py",
-      "size_bytes": 10121,
-      "sha256": "e1e6634538122b54acc5577528f0e00ab5fe3c4f63aa58c1167ac4030ddcf7c0"
-    },
-    {
-      "path": "tests/nomes-4_30.test.py",
-      "size_bytes": 5652,
-      "sha256": "5e0d9fce0654b7b7b6ede730ba6feb476408cad6a88e490e8f440100771dfbfe"
-    },
-    {
-      "path": "tests/nuvem-4_5.test.js",
-      "size_bytes": 10992,
-      "sha256": "cd765f911af76c82f5f56591a05971cf7491155d41aa020c3474deddef8a813a"
-    },
-    {
-      "path": "tests/painel-4_23.test.js",
-      "size_bytes": 5711,
-      "sha256": "c67b466d42b2f29a833b261bc32235c7527f41445f79f8461b07aeca97519204"
-    },
-    {
-      "path": "tests/painel-4_23.test.py",
-      "size_bytes": 8774,
-      "sha256": "516efb28aa9cedcb7d8513087b5307bba8ab8858272c0d9c6c9ec7ac13723269"
-    },
-    {
-      "path": "tests/pax-id-4_6.test.py",
-      "size_bytes": 4834,
-      "sha256": "f70d444311aae9287cd2af65bb734825d5f1293130e259e1950c9a8e3ce8fe5d"
-    },
-    {
-      "path": "tests/planilha-operacional-4_35.test.js",
-      "size_bytes": 15506,
-      "sha256": "12672ee101aa106aa3f0c760b56dd5f27652a328605a96ecaf382ef0b60ed3e9"
-    },
-    {
-      "path": "tests/planilha-operacional-4_35.test.py",
-      "size_bytes": 7829,
-      "sha256": "70d63831cc4e452f021e64e1d3a95bfd12c386b01febeeaaa1ab3c459bbd7a66"
-    },
-    {
-      "path": "tests/preposto-4_31_3.test.js",
-      "size_bytes": 5220,
-      "sha256": "5cbe248872ee618778d407ff0aa14f15b1c5e610ff32d610dd8a3a583fe51d12"
-    },
-    {
-      "path": "tests/previsao-4_16.test.py",
-      "size_bytes": 5309,
-      "sha256": "957cf3130e87ff628dad825d0ef1e7269210f9cadf88fd3902d5bb3e92bf05a7"
-    },
-    {
-      "path": "tests/radio-4_27.test.js",
-      "size_bytes": 2301,
-      "sha256": "92829bd6fec75f838508187315800b027865a6e857eb751ee8f07c9b42a96e45"
-    },
-    {
-      "path": "tests/radio-4_27.test.py",
-      "size_bytes": 5571,
-      "sha256": "b777368cbd88710cabddd800a3c315debe105aa71cdc72142fb525ca42952f39"
-    },
-    {
-      "path": "tests/reabrir-4_25.test.js",
-      "size_bytes": 2555,
-      "sha256": "6bfd95e9ebab3e40bd69872f1a087a94ed18456f682c47c050b4c7ee2cc302d9"
-    },
-    {
-      "path": "tests/reabrir-4_25.test.py",
-      "size_bytes": 4171,
-      "sha256": "bc304dc9734b68a1afb862d4ce112865ef2fa92d75ad041bb653409ee651e72c"
-    },
-    {
-      "path": "tests/status-4_15.test.py",
-      "size_bytes": 6240,
-      "sha256": "1182fbbdedbe01236cf3c0e28217ba7b9679035a5506b5381b87ddb25f6baad7"
-    },
-    {
-      "path": "tests/vdrops-bridge-0_3_3.test.js",
-      "size_bytes": 985,
-      "sha256": "c47242c62e61c39eb953750250a8b95ebb8d0c8b1a5cfd9a71f032c3609a18bf"
-    },
-    {
-      "path": "tests/vdrops-imagem-4_35_2.test.js",
-      "size_bytes": 532,
-      "sha256": "01c0807115d4644556997349df82e7110273673c22e3b39f21b0d3f9c7ce403e"
-    },
-    {
-      "path": "tests/vdrops-imagem-4_35_3.test.js",
-      "size_bytes": 1046,
-      "sha256": "7d0038e80358fd5066e4949782335755010d40893e8c8b998ee1c25970c737b7"
-    },
-    {
-      "path": "tests/versao-4_20.test.py",
-      "size_bytes": 3374,
-      "sha256": "bc3d6794b3fc8fcabf2bea237e2951d5477fdf787a29bd14d5eef71ecf1ef200"
-    },
-    {
-      "path": "tests/voos-4_13.test.py",
-      "size_bytes": 4482,
-      "sha256": "1721b2633e3a2af9c53f70ea34615dc006ceffa9facd777e6ee4e27e2901f460"
+      "path": "tests/vdrops-bridge-0_3_2.test.js",
+      "size_bytes": 785,
+      "sha256": "61be918b140241f0aefe8b9bed97ebcada8ae1561ac1471150f6ee84f6efd7df"
     },
     {
       "path": "v-drops.js",
@@ -816,84 +591,14 @@
       "sha256": "dd2d2915f94b465e847e081b530a634fd9b9cbae96923d8bcde90ee9a77d1635"
     },
     {
-      "path": "vendor/pdfjs/LICENSE-pdfjs.txt",
-      "size_bytes": 10174,
-      "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594"
-    },
-    {
-      "path": "vendor/pdfjs/pdf.min.mjs",
-      "size_bytes": 512483,
-      "sha256": "9fab0c910bf1484835c5c2aeb68f7eb3dfce7f9eb435a004526c5af86d70890c"
-    },
-    {
-      "path": "vendor/pdfjs/pdf.worker.min.mjs",
-      "size_bytes": 1312452,
-      "sha256": "bc0d1b88ea0b66196b1d36a58ac243c6d92adfe725624e2a9fdd381bdf8ef434"
-    },
-    {
       "path": "versao.js",
       "size_bytes": 27,
-      "sha256": "57c8c09c201117430b069b0e2535e50ec43f164c99f45e18b1ba8fdb80995327"
-    },
-    {
-      "path": "vops-4.33.0-testes-javascript.log",
-      "size_bytes": 15902,
-      "sha256": "a42fd723383d0afc9059253b8731a1c1a7d9bbc6364bd90e469932b2ccdf9bc6"
-    },
-    {
-      "path": "vops-4.34.0-testes-javascript.log",
-      "size_bytes": 16318,
-      "sha256": "b683dc154d3bd0de194a4037efc088026a7a5b3771edcddc7fdfff84fff4b8c6"
-    },
-    {
-      "path": "vops-4.34.1-testes-javascript.log",
-      "size_bytes": 16536,
-      "sha256": "c0ff56904695062259564e20743ba2b8c1318ec3aa946bbb1dc0d96fcfe99d71"
-    },
-    {
-      "path": "vops-4.34.2-testes-javascript.log",
-      "size_bytes": 16966,
-      "sha256": "b8f151cf3c71e72eca38a8b8f510c02a573009bf92bcee38b203dc34066fd868"
-    },
-    {
-      "path": "vops-4.34.3-testes-javascript.log",
-      "size_bytes": 17531,
-      "sha256": "61512103a4d385d7538305af970bf80eb4eb64eea6da3fba512ddc3c9403bb4c"
-    },
-    {
-      "path": "vops-4.35.0-planilha-focused.log",
-      "size_bytes": 1735,
-      "sha256": "2c37fec85c844be04a1716dd304712c1bb4b312bd2ba563f4681a2454ce5656b"
-    },
-    {
-      "path": "vops-4.35.0-testes-javascript.log",
-      "size_bytes": 19402,
-      "sha256": "b7a750da51e1054ca3f6f759cc259975d5a8e6f01fb013a52215ea82abbc50bf"
-    },
-    {
-      "path": "vops-4.35.1-planilha-focused.log",
-      "size_bytes": 2283,
-      "sha256": "79e0765ffdac3e34c09d0bf182ed895e82156fbb41aae70067c2f6deaa9b8e08"
-    },
-    {
-      "path": "vops-4.35.1-testes-javascript.log",
-      "size_bytes": 20236,
-      "sha256": "c021fc8c16203f7fdb72c8107529c6eff9c6b3e8a5c73bd3d8571a1ebf5abe43"
-    },
-    {
-      "path": "vops-assistant.user.js",
-      "size_bytes": 83063,
-      "sha256": "bcff5f66dbe2b2ea3d212729e066718f530947d727a9753af3fa0db8eb67caa5"
-    },
-    {
-      "path": "vops-assistant.user.js.txt",
-      "size_bytes": 83063,
-      "sha256": "bcff5f66dbe2b2ea3d212729e066718f530947d727a9753af3fa0db8eb67caa5"
+      "sha256": "29f09002eb03b7da5ec2ad994b3ce1e482a8fde1a44fdd01f8b6d5a43b328c3e"
     },
     {
       "path": "vops-cloud.js",
-      "size_bytes": 86509,
-      "sha256": "430fd51a67d43fbacc8679399f00538e237cd858b35bd274959c37ee4decd901"
+      "size_bytes": 87409,
+      "sha256": "d91754a14c23503f82278c0a56907359173bfeb50176ac5beb73f25eaaf06189"
     },
     {
       "path": "vops-diagnostics.js",

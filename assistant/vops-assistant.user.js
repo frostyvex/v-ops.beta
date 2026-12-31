@@ -3,7 +3,7 @@
 // @namespace    https://frostyvex.github.io/vops-assistant
 // @updateURL    https://frostyvex.github.io/v-ops.beta/assistant/vops-assistant.user.js
 // @downloadURL  https://frostyvex.github.io/v-ops.beta/assistant/vops-assistant.user.js
-// @version      0.3.3
+// @version      0.3.4
 // @description  Assistente Beta V-OPS MV23: ponte de comunicação multiplataforma, preenchimento e anexo; nunca salva.
 // @match        https://frostyvex.github.io/v-ops.beta/*
 // @match        https://modec.sharepoint.com/teams/TT-Jacarepagu-MV23/*
@@ -21,7 +21,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '0.3.3';
+  const VERSION = '0.3.4';
   const STORE_KEY = 'vops-assistant-demo-payload-v1';
   const LIVE_STORE_KEY = 'vops-assistant-live-payload-v1';
   const IMAGE_STORE_KEY = 'vops-assistant-live-image-v1';
@@ -382,6 +382,8 @@
   async function readPayload() {
     diagnostic('INFO', 'PACOTE DEMO', 'Consultando pacote fictício armazenado.');
     try {
+      const image = await gmGet(IMAGE_STORE_KEY, null);
+      if (image && !(Number(image.expiresAt) > Date.now())) await gmDelete(IMAGE_STORE_KEY);
       const live = await gmGet(LIVE_STORE_KEY, null);
       const demo = await gmGet(STORE_KEY, null);
       const payload = live && live.schema === 'vops-assistant-live/1' && live.mode === 'LIVE' ? live : demo;
@@ -417,7 +419,7 @@
       .diag{margin-top:10px;border:1px solid #514064;border-radius:9px;background:#191322;padding:8px}.diag-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:800;font-size:11px}.diag-count{color:#c0afd9;font-weight:500}.diag-log{margin:7px 0 0;max-height:135px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:10px/1.45 ui-monospace,Consolas,monospace;color:#ddd2eb}.diag-actions{display:flex;gap:6px;margin-top:7px}.diag-actions .btn{flex:1;font-size:10px;padding:7px 5px}
     </style>
     <div class="panel" role="status" aria-live="polite">
-      <div class="head"><span class="brand">V-OPS Assistant</span><span class="beta">BETA 0.3.3 · INTEGRAÇÃO</span></div>
+      <div class="head"><span class="brand">V-OPS Assistant</span><span class="beta">BETA 0.3.4 · INTEGRAÇÃO</span></div>
       <div class="body" id="content"><div class="empty">Verificando se há um pacote fictício aguardando…</div></div>
     </div>
     <div class="reopen-wrap hidden" id="reopen-wrap"><button class="reopen" id="reopen" type="button" aria-label="Reexibir V-OPS Assistant">Reexibir</button></div>`;
@@ -1429,7 +1431,7 @@
       : 'No computador: use “Capturar tela do computador” ou escolha um print salvo. Depois recorte a área do desembarque.';
 
     box.innerHTML = `
-      <div class="warning">DADOS FICTÍCIOS · PREENCHIMENTO SOB COMANDO · NÃO ENVIAR</div>
+      <div class="warning">${payload.mode === 'LIVE' ? 'DADOS VINDOS DO V-OPS · CONFIRA TUDO ANTES DE SALVAR' : 'DADOS FICTÍCIOS · PREENCHIMENTO SOB COMANDO · NÃO ENVIAR'}</div>
       <div class="muted">${match ? 'Lista MV23 reconhecida. Pacote de teste completo recebido.' : 'A lista aberta não corresponde ao destino do pacote de teste MV23.'}</div>
       <div class="rows">${rows}</div>
       <div class="result">${match ? '✓ Comunicação V-OPS → assistente → SharePoint confirmada.' : '⚠ Confira se abriu a lista MV23 correta.'}<br>O preenchimento e o anexo só acontecem quando você clicar nos botões. O assistente nunca clica em Salvar.</div>
@@ -1449,7 +1451,7 @@
         <pre class="diag-log" id="diag-output">Inicializando diagnóstico…</pre>
         <div class="diag-actions"><button class="btn secondary" id="copy-log">Copiar log</button><button class="btn secondary" id="clear-log">Limpar log</button></div>
       </section>
-      <div class="actions"><button class="btn clear" id="clear">Limpar dados de teste</button><button class="btn close" id="hide">Ocultar</button></div>`;
+      <div class="actions"><button class="btn clear" id="clear">Limpar dados recebidos</button><button class="btn close" id="hide">Ocultar</button></div>`;
 
     bindDiagnosticPanel();
     root.getElementById('fill').addEventListener('click', async () => {
@@ -1554,10 +1556,12 @@
     }
 
     root.getElementById('clear').addEventListener('click', async () => {
-      diagnostic('INFO', 'PACOTE DEMO', 'Usuário solicitou limpeza do pacote de teste.');
+      diagnostic('INFO', 'PACOTE DEMO', 'Usuário solicitou limpeza dos dados recebidos.');
       await gmDelete(STORE_KEY);
-      diagnostic('SUCCESS', 'PACOTE DEMO', 'Pacote de teste removido do armazenamento.');
-      box.innerHTML = '<div class="empty">Pacote fictício removido. Nenhuma informação foi enviada.</div>';
+      await gmDelete(LIVE_STORE_KEY);
+      await gmDelete(IMAGE_STORE_KEY);
+      diagnostic('SUCCESS', 'PACOTE DEMO', 'Dados e imagem removidos do armazenamento.');
+      box.innerHTML = '<div class="empty">Dados e imagem removidos. Nenhuma informação foi enviada.</div>';
     });
     root.getElementById('hide').addEventListener('click', () => {
       root.querySelector('.panel').classList.add('hidden');

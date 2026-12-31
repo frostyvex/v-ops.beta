@@ -1,8 +1,8 @@
 {
   "name": "V-OPS Beta Full App + V-Drops + Assistant Beta",
-  "app_version": "4.35.4",
+  "app_version": "4.35.5",
   "vdrops_version": "0.1.3",
-  "assistant_version": "0.3.3",
+  "assistant_version": "0.3.4",
   "type": "isolated-github-pages-beta-app",
   "entry": "index.html",
   "repository": "frostyvex/v-ops.beta",

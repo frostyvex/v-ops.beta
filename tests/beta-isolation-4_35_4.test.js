@@ -15,7 +15,7 @@ assert(sw.includes("const CACHE = 'vops-beta-' + VERSAO"));
 assert(sw.includes("k.startsWith('vops-beta-')"));
 assert(diag.includes('data-vops-diagnostics'));
 assert(diag.includes('Userscript ativo nesta página.'));
-assert(script.includes('// @version      0.3.3'));
+assert(script.includes('// @version      0.3.4'));
 assert(script.includes('// @match        https://frostyvex.github.io/v-ops.beta/*'));
 assert(script.includes('// @match        https://modec.sharepoint.com/teams/TT-Jacarepagu-MV23/*'));
 assert(vdrops.includes('Colar imagem da área de transferência'));

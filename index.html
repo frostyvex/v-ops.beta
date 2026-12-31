@@ -2,6 +2,8 @@
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#5426A8"><meta name="vops-assistant-beta" content="true"><meta name="description" content="V-OPS · Flight &amp; Ground Operations"><link rel="apple-touch-icon" href="apple-touch-icon-v2.png"><link rel="icon" type="image/png" sizes="64x64" href="favicon-64-v2.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="V-OPS"><link rel="preload" as="image" href="splash-poster.jpg"><link rel="preload" as="video" href="splash.mp4" type="video/mp4">
 <title>V-OPS Beta · Ambiente de testes</title>
+<meta http-equiv="Content-Security-Policy" content="connect-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<script src="beta-isolamento.js"></script>
 <script>try{var _z=parseFloat(localStorage.getItem("vopsz"));if(_z>=.6&&_z<=1.6)document.documentElement.style.setProperty("--z",_z)}catch(e){}</script>
 <!-- V-OPS Beta · Firebase desativado neste ambiente local e isolado. -->
 <script>/* Sem zoom por pinça/duplo toque (parece app). O tamanho da interface é ajustado pelos botões + e − do cabeçalho. */
@@ -573,7 +575,9 @@ setTimeout(hide,8000)})();</script>
    ║  UN (unidades e tempos de voo), EQ (equipe analista/planner).    ║
    ╚══════════════════════════════════════════════════════════════════╝ */
 
-const $=s=>document.querySelector(s),E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $=s=>document.querySelector(s),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),
+ IDCFG=/^(cd|ce|cg|cl|cm|eq|key|pm|pmd|pv|q|r21|since)$/, /* loc6_<nome> que é configuração, não voo */
+ idOk=s=>/^[0-9A-Za-z][\w-]{0,79}$/.test(String(s))&&!IDCFG.test(String(s)); /* id de voo vai dentro de onclick e do # do endereço: qualquer outro formato é descartado */
 /* ══ SEÇÃO 1 · TABELAS DE DADOS FIXAS (mexa aqui para cadastrar aeronave/unidade)
    AC  = prefixo da aeronave → [modelo, companhia sugerida]. Prefixo novo? Acrescente uma linha.
    UN  = código da unidade → [código, nome, tempo de voo]. O tempo gera a previsão de retorno. ══ */
@@ -598,7 +602,7 @@ function teSet(i,v){S.te[i]=v.trim();try{const o=EQL();o[S.m.unit]=S.te.slice();
 function tr1(){if(!S.te)S.te=team(S.m.unit);S.tr=1;save();tab('st')}
 function trOff(){S.tr=0;save();app()}
 function trUI(){const t=S.te;
- return `<div class="cd"><b style="display:block;margin-bottom:6px">Voo transferido</b><label class="sm">Analista</label><input placeholder="Analista não identificado" value="${E(t[0])}" oninput="teSet(0,this.value)"><label class="sm">Planner</label><input placeholder="Planner não identificado" value="${E(t[1])}" oninput="teSet(1,this.value)"><pre id="trp" style="white-space:pre-wrap;font:inherit;font-feature-settings:'calt' 0;font-variant-ligatures:none;background:rgba(127,127,127,.1);border-radius:10px;padding:10px;margin:10px 0">${E(trTxt())}</pre><div class="row" style="flex-wrap:wrap"><button class="p" onclick="cpy(trTxt())">Copiar anúncio</button><button onclick="wa(trTxt())">Compartilhar</button>${t.slice(0,2).filter(Boolean).map(n=>`<button onclick="cpy('${E(n)}')">Copiar ${E(n.split(' ')[0])}</button>`).join('')}</div><div class="sm" style="margin-top:6px">A aba 3 virou "Retorno hotel" e usa os Modec do embarque (Ida).</div><button style="margin-top:6px" onclick="dupla(this,trOff)">Desfazer transferência</button></div>`}
+ return `<div class="cd"><b style="display:block;margin-bottom:6px">Voo transferido</b><label class="sm">Analista</label><input placeholder="Analista não identificado" value="${E(t[0])}" oninput="teSet(0,this.value)"><label class="sm">Planner</label><input placeholder="Planner não identificado" value="${E(t[1])}" oninput="teSet(1,this.value)"><pre id="trp" style="white-space:pre-wrap;font:inherit;font-feature-settings:'calt' 0;font-variant-ligatures:none;background:rgba(127,127,127,.1);border-radius:10px;padding:10px;margin:10px 0">${E(trTxt())}</pre><div class="row" style="flex-wrap:wrap"><button class="p" onclick="cpy(trTxt())">Copiar anúncio</button><button onclick="wa(trTxt())">Compartilhar</button>${t.slice(0,2).filter(Boolean).map(n=>`<button data-n="${E(n)}" onclick="cpy(this.dataset.n)">Copiar ${E(n.split(' ')[0])}</button>`).join('')}</div><div class="sm" style="margin-top:6px">A aba 3 virou "Retorno hotel" e usa os Modec do embarque (Ida).</div><button style="margin-top:6px" onclick="dupla(this,trOff)">Desfazer transferência</button></div>`}
 /* ══ SEÇÃO 3 · TABELAS DE APOIO
    FP = código FP→MV · HG = hangar por companhia · CIAS = companhias reconhecidas · DIAS = dias da semana. ══ */
 const FP={FPCS:'MV20',FPAR:'MV22',FPSP:'MV23',FPMA:'MV24',FPIT:'MV26',FPCA:'MV27',FPCR:'MV30',FPGU:'MV31',FPIB:'FPIB',FPMR:'FPMR',FPPA:'FPPA',FPSA:'FPSA'};
@@ -626,8 +630,9 @@ if(hs.length>=2){sec=['',''];hs.forEach((h,i)=>{const b=t.slice(h.index+h[0].len
 /* ══ SEÇÃO 5 · ARMAZENAMENTO NO NAVEGADOR (localStorage, sempre em try/catch)
    ID = voo aberto (vem do # da URL) · IX = índice de voos · save()/load() gravam o andamento do voo.
    dkey/hkey/lbl = dia, horário e título de cada voo (usados para agrupar e ordenar a lista). ══ */
-let ID=(location.hash||'').slice(1),S={};
-const IX=()=>{try{return JSON.parse(localStorage.getItem('loc6i'))||[]}catch(e){return []}};
+const hashId=()=>{const h=(location.hash||'').slice(1);return idOk(h)?h:''};
+let ID=hashId(),S={};
+const IX=()=>{try{const v=JSON.parse(localStorage.getItem('loc6i'));return Array.isArray(v)?v.filter(x=>x&&idOk(x.id)):[]}catch(e){return []}};
 const isoOf=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const dkey=(x,id)=>{if(x&&(x.free||x.fl)&&x.fd)return x.fd;const d=((x&&x.m&&x.m.date)||'').match(/(\d{2})\/(\d{2})\/(\d{4})/);if(d)return d[3]+'-'+d[2]+'-'+d[1];return isoOf(new Date(parseInt(id,36)||Date.now()))};
 const hkey=(x,id)=>{const g=(x&&x.m&&x.m.etd||(x&&x.free&&x.pouso)||'').match(/(\d{1,2}):(\d{2})/);if(g)return pad(+g[1])+':'+g[2];const d=new Date(parseInt(id,36)||Date.now());return pad(d.getHours())+':'+pad(d.getMinutes())};
@@ -700,7 +705,7 @@ const PVCore=(()=>{const SITS=['previsto','checkin','nohorario','atrasado','deco
  return {SITS,LAB,plusDay,br,dname,norm,sort,validate,hmOk,isoOk};})();
 if(typeof window!=='undefined')window.VOPSPVCore=PVCore;
 const PV_KEY='loc6_pv';const PV_STATE={q:'',lastEsc:''};
-function pvGet(){try{const v=JSON.parse(localStorage.getItem(PV_KEY)||'[]');return Array.isArray(v)?v.filter(x=>x&&typeof x==='object'):[]}catch(e){return []}}
+function pvGet(){try{const v=JSON.parse(localStorage.getItem(PV_KEY)||'[]');return Array.isArray(v)?v.filter(x=>x&&typeof x==='object'&&idOk(x.id)):[]}catch(e){return []}}
 function pvSet(v){try{localStorage.setItem(PV_KEY,JSON.stringify(Array.isArray(v)?v:[]))}catch(e){}}
 function pvEscList(v){const u=[];(v||[]).forEach(x=>{const d=PVCore.br(x);if(d&&u.indexOf(d)<0)u.push(d)});return u}
 function pvTag(s){const c='pv-'+(PVCore.SITS.includes(s)?s:'previsto');return `<span class="pv-tag ${c}">${PVCore.LAB[s]||PVCore.LAB.previsto}</span>`}
@@ -809,7 +814,7 @@ function prox(soLista){const q=PVCore.norm(PV_STATE.q||''),all=PVCore.sort(pvGet
  }).join('')||`<div class="cd"><b>Nenhum voo programado</b><div class="sm" style="margin-top:6px">Cadastre os próximos voos para planejar com antecedência. Eles ficam separados dos voos operacionais.</div></div>`;
  if(soLista===1&&document.getElementById('pvlist')){document.getElementById('pvlist').innerHTML=body;return}
  scr('prox',`<h2>Próximos Voos</h2><div class="row"><button class="p" onclick="pvOpen()">+ Novo voo programado</button><button onclick="rst()">Ver voos operacionais</button></div>${DIA.cardProx()}<input style="margin-top:10px" placeholder="Buscar por identificação, empresa, destino ou aeronave" value="${E(PV_STATE.q||'')}" oninput="PV_STATE.q=this.value;prox(1)"><div id="pvlist">${body}</div>`,'prox')}
-addEventListener('hashchange',()=>{ID=location.hash.slice(1);S=load()||{};if(!ID)lista();else if(!S.m)home();else S.ok?app():rev()});
+addEventListener('hashchange',()=>{ID=hashId();S=load()||{};if(!ID)lista();else if(!S.m)home();else S.ok?app():rev()});
 /* Tamanho da interface: escala TUDO (letras, botões, cartões, ícones). 100% = como o navegador/aparelho já mostra. Salvo neste aparelho. */
 const ZMIN=.6,ZMAX=1.6;
 function zoomGet(){const z=parseFloat(document.documentElement.style.getPropertyValue('--z'));return z>=ZMIN&&z<=ZMAX?z:1}
@@ -995,7 +1000,8 @@ function parse(txt,chg){
  if(chg)applyChg(m,chg,ida);
  if(!m.cia&&AC[m.prefix]&&AC[m.prefix][1]){m.cia=AC[m.prefix][1];m.ciaSrc='aeronave (sugerida)'}
  if(!m.cia)al.push('Companhia aérea não identificada');if(!m.unit)al.push('Unidade não identificada');
- [...ida,...ret].forEach(p=>{p.e=cleanE(p.e)});
+ [...ida,...ret].forEach(p=>{['n','e','c'].forEach(f=>{const q=String(p[f]||'').match(CPFX);if(q){if(!p.d)p.d=docKey(q[0]);p[f]=p[f].replace(CPFX,'').replace(/\s{2,}/g,' ').trim()}});p.e=cleanE(p.e)});
+ al.forEach((a,i)=>{al[i]=String(a).replace(CPFX,q=>docMask(q))});
  return {m,ida,ret,al,man:{ci:'',troca:ida.length||ret.length?String(ida.length).padStart(2,'0')+'x'+String(ret.length).padStart(2,'0'):'',ns:{on:false,sel:[],tx:''},rt:{on:false,tx:''},ml:{on:false,tx:''},fr:{on:false,tx:''}}}
 }
 /* ══ LEITOR DE PLANILHA (comitiva / voo fretado / VIP)
@@ -1159,8 +1165,9 @@ const COMP=[...new Set(EMPRESAS.map(n=>EMP_CANON[nz(n)]||n))],CARGOS=['Control S
 const LSO={loc6_pm:1,loc6_pmd:1};
 /* Identificador do passageiro: nome + 5 últimos caracteres do documento (CPF mascarado ou completo, ou final do passaporte).
    Guardamos só esses 5 caracteres e na tela aparece sempre mascarado (***.***.237-18). */
+const CPFX=/\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b/g; /* CPF completo: nunca é guardado, só o final */
 function docKey(v){return String(v||'').replace(/[^0-9A-Za-z]/g,'').slice(-5).toUpperCase()}
-function docMask(d){return !d?'':(/^\d{5}$/.test(d)?'***.***.'+d.slice(0,3)+'-'+d.slice(3):'******'+d)}
+function docMask(d){d=docKey(d);return !d?'':(/^\d{5}$/.test(d)?'***.***.'+d.slice(0,3)+'-'+d.slice(3):'******'+d)}
 function pmKey(n,d){return nz(n)+(d?'|'+String(d).toLowerCase():'')}
 const LS=k=>{try{return JSON.parse(localStorage.getItem(k))||(LSO[k]?{}:[])}catch(e){return LSO[k]?{}:[]}};
 LS('loc6_cg').filter(okE).forEach(x=>{if(!CARGOS.includes(x))CARGOS.push(x)});
@@ -1533,11 +1540,11 @@ async function carregarApiVDrops(){
  if(window.__vopsVDropsLoading)return window.__vopsVDropsLoading;
  window.__vopsVDropsLoading=new Promise((resolve,reject)=>{
   const base=new URL('./',location.href);
-  const src=new URL('v-drops.js',base);src.searchParams.set('v','4.35.4');src.searchParams.set('retry',String(Date.now()));
+  const src=new URL('v-drops.js',base);src.searchParams.set('v','4.35.5');src.searchParams.set('retry',String(Date.now()));
   const script=document.createElement('script');script.src=src.href;script.async=true;
   window.VOPSDiagnostics?.log('INFO','V-DROPS','Tentando carregar o módulo de integração.',{file:src.pathname});
   script.onload=()=>{if(window.VDrops&&typeof window.VDrops.sendImage==='function'){window.VOPSDiagnostics?.log('SUCCESS','V-DROPS','Módulo carregado sob demanda.',{version:window.VDrops.version||'unknown'});resolve(window.VDrops)}else{const error='O arquivo v-drops.js foi carregado, mas não registrou a API. Verifique se o arquivo corresponde à versão do index.html.';window.VOPSDiagnostics?.log('ERROR','V-DROPS',error,{file:src.pathname});reject(new Error(error))}};
-  script.onerror=()=>{const error='Não foi possível carregar v-drops.js. O arquivo precisa estar na raiz do repositório frostyvex/v-ops, junto do index.html. Endereço verificado: '+src.href;window.VOPSDiagnostics?.log('ERROR','V-DROPS','Falha ao carregar o arquivo do módulo.',{file:src.pathname,error});reject(new Error(error))};
+  script.onerror=()=>{const error='Não foi possível carregar v-drops.js. O arquivo precisa estar na raiz do repositório frostyvex/v-ops.beta, junto do index.html. Endereço verificado: '+src.href;window.VOPSDiagnostics?.log('ERROR','V-DROPS','Falha ao carregar o arquivo do módulo.',{file:src.pathname,error});reject(new Error(error))};
   document.head.appendChild(script);
  });
  try{return await window.__vopsVDropsLoading}catch(e){window.__vopsVDropsLoading=null;throw e}
@@ -1618,7 +1625,7 @@ function lm(){const o=S.lo,p=pouso(),at=p?(()=>{const [h,m]=p.split(':').map(Num
    • SYNC_URL vazio = sem sincronização (tudo continua só neste aparelho).
    • Regra: vale a edição mais recente (campo u = hora da edição). Sem internet: fica numa fila e envia depois.
    • Cada pessoa digita a CHAVE DA EQUIPE uma vez (guardada só neste aparelho). */
-const SYNC_URL='https://script.google.com/macros/s/AKfycbxls1Gc5rqKF1J_oOxVjudf4T2KiBdw0C998mtB8BSc6KjxaQptGqd2trBPzBK4EZvA/exec';   /* ← cole aqui a URL do Apps Script (termina em /exec) */
+const SYNC_URL='';   /* Beta: sempre vazio. O endereço da planilha da equipe só existe na produção. */
 let syncTxt='';
 function qPush(it){try{const q=LS('loc6_q');q.push(it);localStorage.setItem('loc6_q',JSON.stringify(q.slice(-500)))}catch(e){}clearTimeout(qPush.t);qPush.t=setTimeout(()=>syncNow(),1500)}
 async function syncNow(){if(!SYNC_URL)return;let key='';try{key=localStorage.getItem('loc6_key')||''}catch(e){}if(!key)return;const q=LS('loc6_q');
@@ -1634,8 +1641,7 @@ function syncInner(){let k='';try{k=localStorage.getItem('loc6_key')||''}catch(e
   :`<div class="sm">Digite a chave da equipe (você recebe do responsável). Só precisa uma vez.</div><input id="sk" type="password" placeholder="Chave da equipe"><button class="p" style="width:100%;margin-top:6px" onclick="try{localStorage.setItem('loc6_key',$('#sk').value.trim())}catch(e){}syncNow();syncUI()">Salvar chave</button>`}
 function syncUI(){const e=document.getElementById('sy');if(e)e.innerHTML=syncInner()}
 const syncCard=()=>SYNC_URL?`<div class="cd" style="margin-top:14px"><b>Equipe compartilhada</b><div id="sy">${syncInner()}</div></div>`:'';
-/* Link com a chave: https://frostyvex.github.io/v-ops/?k=SUACHAVE  → na 1ª abertura a chave é salva neste aparelho e some do endereço. */
-try{const kk=new URLSearchParams(location.search).get('k');if(kk){localStorage.setItem('loc6_key',kk.trim());history.replaceState(null,'',location.pathname+location.hash)}}catch(e){}
+/* Beta: o link ?k=CHAVE não é aceito. Aqui não há sincronização, e um link não pode trocar a chave salva no aparelho. */
 if(SYNC_URL){setTimeout(syncNow,1200);setInterval(()=>{if(document.visibilityState==='visible')syncNow()},120000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncNow()})}
 /* ══ COMPARTILHAR: abre a folha de compartilhamento do aparelho com o texto pronto ══ */
 async function wa(t){t=String(t||'');try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==='AbortError')return}cpy(t);toast('Compartilhar indisponível aqui. Texto copiado.')}
@@ -2111,14 +2117,14 @@ if(typeof module!=='undefined'&&module.exports){module.exports=Object.assign(mod
 
 /* ══ SEÇÃO 23 · IMPORTAR MANIFESTO EM PDF (V-OPS 1.2) — SOMENTE ADITIVA
    Acrescenta um cartão "Ou envie o PDF do manifesto" na tela Novo voo. O PDF é lido NESTE aparelho (PDF.js guardado em
-   vendor/pdfjs/, sem internet e sem enviar nada a servidor). O texto extraído é colocado no campo 1 (o mesmo da colagem);
+   pdf.min.mjs, na raiz, sem internet e sem enviar nada a servidor). O texto extraído é colocado no campo 1 (o mesmo da colagem);
    a leitura em si continua sendo feita pelo parse()/go()/rev() de sempre, com a tela de conferência. Nada é gravado aqui.
    Não altera parse(), go(), home(), armazenamento, sincronização. Só PDF com texto selecionável (sem OCR). ══ */
 const PDFX={lib:null,busy:false,MAX:30*1024*1024,
  async load(){if(PDFX.lib)return PDFX.lib;
   let u,w;const B=window.__PDFJS_B64;                 /* B só existe na prévia em arquivo único (V-OPS-previa.html) */
   if(B){const mk=s=>URL.createObjectURL(new Blob([Uint8Array.from(atob(s),c=>c.charCodeAt(0))],{type:'text/javascript'}));u=mk(B.lib);w=mk(B.worker)}
-  else{u=new URL('vendor/pdfjs/pdf.min.mjs',location.href).href;w=new URL('vendor/pdfjs/pdf.worker.min.mjs',location.href).href}
+  else{u=new URL('pdf.min.mjs',location.href).href;w=new URL('pdf.worker.min.mjs',location.href).href}
   const m=await import(u);m.GlobalWorkerOptions.workerSrc=w;return PDFX.lib=m},
  async extract(buf){const L=await PDFX.load();
   const doc=await L.getDocument({data:buf,isEvalSupported:false,verbosity:0}).promise;

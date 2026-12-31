@@ -4,7 +4,7 @@ Atualizar no repositório frostyvex/v-ops.beta preservando a estrutura existente
 - index.html
 - assistant/vops-assistant.user.js
 - assistant/vops-assistant.user.js.txt
-- vops-assistant.user.js e vops-assistant.user.js.txt na raiz (cópias de distribuição)
+- (a cópia antiga do script na raiz foi removida; vale só a da pasta assistant/)
 - assistant-beta.html, README e demais arquivos de suporte deste pacote, quando aplicável.
 
 IMPORTANTE

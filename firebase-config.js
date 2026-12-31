@@ -1,5 +1,5 @@
 /* V-OPS BETA LOCAL — sem conexão com o Firebase de produção.
-   Dados desta cópia ficam apenas no localStorage do endereço v-ops.beta.
+   Dados desta cópia ficam no localStorage com o prefixo "beta:" (beta-isolamento.js), separados dos da produção.
    Não inserir configuração Firebase de produção neste ambiente.
 */
 window.VOPS_BETA_LOCAL = true;
