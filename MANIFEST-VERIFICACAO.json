@@ -27,8 +27,8 @@
     },
     {
       "path": "EXEMPLOS-PLANILHA-OPERACIONAL.tsv",
-      "size_bytes": 806,
-      "sha256": "74b6b3b71b84c755207dcede504becc221ad442361946578068ca01b3a363da3"
+      "size_bytes": 822,
+      "sha256": "879cf25c8be3ce04f4c259bc79df230eaa8faf2533e8a2c035e35dcbfc251a37"
     },
     {
       "path": "INSTRUCOES-ATUALIZACAO-4.32.0.md",
@@ -423,22 +423,22 @@
     {
       "path": "preview-desembarque-4.32.0.html",
       "size_bytes": 3765,
-      "sha256": "336b4aad26a9dae891c6e57e5cc446e8924f4b7a35ce59a233d68c0e080a9486"
+      "sha256": "a9183070e2cc79027c143de96e83f278ed5945ba705d9d6b90f3b444e43fd044"
     },
     {
       "path": "preview-desembarque-modelo-4.34.0.html",
-      "size_bytes": 3190,
-      "sha256": "0386d224abbfcc96aca4b6d2602e118724fb23ae0a04d5a1421a325f0a4c3e35"
+      "size_bytes": 3192,
+      "sha256": "e1d0427b0b29f32f51e5b7671fc6b1539d2448a6ee62a89132c709f5bc00eaeb"
     },
     {
       "path": "preview-planilha-operacional-4.35.1.html",
-      "size_bytes": 8916,
-      "sha256": "0d9161eeebacc6990df130fdfc3848a11421fd967227b573337576256cf40833"
+      "size_bytes": 8920,
+      "sha256": "fe600545504c106b3db4101886393c148373778fe1518f77e3c88c0016ec35df"
     },
     {
       "path": "preview-vetores-4.34.2.html",
-      "size_bytes": 1896,
-      "sha256": "51f54e62db927dec68bd5c252c45bff2411243469d7d136d564d9b204282e522"
+      "size_bytes": 1898,
+      "sha256": "959e1e165169b84312f8ab91c0547728d016543962ec3020ee397ba0d00f3e4d"
     },
     {
       "path": "preview-vetores-4.34.3.html",
@@ -487,8 +487,8 @@
     },
     {
       "path": "tests/abas-4_12.test.py",
-      "size_bytes": 7210,
-      "sha256": "ad1e9989c228378bda261706678d33702abf7988fade83cb7ee75c76e8bfc1a4"
+      "size_bytes": 7208,
+      "sha256": "9d6f3882e05b0cdc8b8bae6109c1c70d68e316dd7f61c7d814b9b7af7cb0f896"
     },
     {
       "path": "tests/aeronaves-4_33.test.js",
@@ -497,13 +497,13 @@
     },
     {
       "path": "tests/ajustes-4_1.test.py",
-      "size_bytes": 5715,
-      "sha256": "11282a410ed43768a5926f62d2437fda397678311d30c64cbe3e03b7c52cd8fd"
+      "size_bytes": 5705,
+      "sha256": "ec1bf86cb53297e5c0ef70ac72de1f34ba26d5e3609f4ca0d5a9efcd1d83361e"
     },
     {
       "path": "tests/ajustes-4_5.test.py",
-      "size_bytes": 9526,
-      "sha256": "763374f3f6a70ca0706267b886e881708834b5d10f747f070a5b598c39e52b84"
+      "size_bytes": 9524,
+      "sha256": "e321222ca8af50ddb36a66c587b14893d4f9889b862b50fc9cd4ce62c283c841"
     },
     {
       "path": "tests/apagar-4_26.test.js",
@@ -512,8 +512,8 @@
     },
     {
       "path": "tests/apagar-4_26.test.py",
-      "size_bytes": 7833,
-      "sha256": "6908a182ec36813a6cd9c10943b3f37c1cc6afd604e95d1e62c35857582e70ca"
+      "size_bytes": 7831,
+      "sha256": "d76a1e6a374586c28932a943ed377fb81b77e4ab71570f770c2d64cc8d4a76aa"
     },
     {
       "path": "tests/beta-isolation-4_35_4.test.js",
@@ -522,28 +522,28 @@
     },
     {
       "path": "tests/checkin-4_14.test.py",
-      "size_bytes": 8525,
-      "sha256": "3f8c76b4ff31bb72a0f4abc4d6748515c8fcce0328ae946e64150eba03fa03c3"
+      "size_bytes": 8523,
+      "sha256": "9c3d46cffeb14092012f083a256599c47e52173d2c9a3b9522af3811ad6d05ad"
     },
     {
       "path": "tests/comitiva-4_29.test.py",
-      "size_bytes": 6888,
-      "sha256": "d152c405862d1f5bb86d0a287db4fa8a06e51420f79ffc4c963147df6a6fa0e9"
+      "size_bytes": 6872,
+      "sha256": "2aad734afb9425566aa5715e7f65c13e6a5ff76ba831f70546b556cc80d2c1e2"
     },
     {
       "path": "tests/comitiva-amostra.txt",
-      "size_bytes": 1301,
-      "sha256": "a9b89842dc31dee2d12c2cfa6653169b333952af79d49f8ba375f127f1d7a30a"
+      "size_bytes": 1273,
+      "sha256": "5d54fc9171f38fb781f845213b3e2a609700e43d1b6f3dfce69ccbf66e88643c"
     },
     {
       "path": "tests/compartilhar-4_18.test.py",
-      "size_bytes": 6446,
-      "sha256": "f8927c4ae95fa78fd97fdef0939560ccf9e03aa905b04c5073da63b279930859"
+      "size_bytes": 6444,
+      "sha256": "0ed43b489401da2b634ba7a343f8f44ee64431543ef02977e1a8eda5f31d9812"
     },
     {
       "path": "tests/comunicacoes-4_17.test.py",
-      "size_bytes": 6043,
-      "sha256": "7e43251b77a1a5897319079f7e21b829e8b6ea3110879c5766562d8e823526bb"
+      "size_bytes": 6041,
+      "sha256": "fdd61ebc90517a92f56658bcf2fb301d03e95acb324a247ec5601b0830e0427a"
     },
     {
       "path": "tests/comunicacoes-4_24.test.js",
@@ -552,33 +552,33 @@
     },
     {
       "path": "tests/comunicacoes-4_24.test.py",
-      "size_bytes": 10650,
-      "sha256": "a38fe06527d87c35cee3f80f66e16bce7e3986106838c2f3c46f793c584b1a1e"
+      "size_bytes": 10648,
+      "sha256": "9e056fad71023fc730d2b6e6305f7be018908144c606d57c86a6bfc976e2dec9"
     },
     {
       "path": "tests/desembarque-4_20_1.test.py",
-      "size_bytes": 7478,
-      "sha256": "b7659bfdcc12a1b17bd489cf37894ae9185f4ed752719673e92756f4253a72d9"
+      "size_bytes": 7470,
+      "sha256": "db86134fc31fa9b018e3f2d014f5908c089a55a6c66d96f5b55f9d95e7fd4f92"
     },
     {
       "path": "tests/desembarque-assets-4_34_2.test.js",
-      "size_bytes": 3676,
-      "sha256": "24885741e07df09bde673902185e13a378c8b49d93f474224e854fa2683f1c7c"
+      "size_bytes": 3680,
+      "sha256": "f5e2b9353e18be0510c7f437d983fbff0f3fe64599f9219a488ebf572ba05498"
     },
     {
       "path": "tests/desembarque-imagem-4_32.test.js",
-      "size_bytes": 851,
-      "sha256": "ef8dd4f5a26b1feed654c408ec91ee39a9e2f8591aa2a4c4cba8853da033d326"
+      "size_bytes": 855,
+      "sha256": "5005588d2e65d1359787f5e8cf95856433425058965bf0c2de50a075b44e6975"
     },
     {
       "path": "tests/desembarque-imagem-4_34.test.js",
-      "size_bytes": 9857,
-      "sha256": "ef0cfbc0fc23744a93222748cf2da568971e48f861b18b31e843d8d42208a6e7"
+      "size_bytes": 9867,
+      "sha256": "ff59b44cdf1ed6acf68fb19e23f148690aacf8e7528de527bd3c6492c4dc4010"
     },
     {
       "path": "tests/desembarque-legibilidade-4_34_3.test.js",
-      "size_bytes": 3301,
-      "sha256": "d262d0702c475b917a538774f97536310e3894a2336f7a547e5faa4716fc4f9d"
+      "size_bytes": 3303,
+      "sha256": "7618dc8870e328dfe9d1f0bb4843e92c41fcbb05b8702c285e889e853088f209"
     },
     {
       "path": "tests/destinos-4_8_2.test.js",
@@ -597,8 +597,8 @@
     },
     {
       "path": "tests/empresas-4_20_2.test.py",
-      "size_bytes": 3940,
-      "sha256": "2ccd4a217ccdcdca341aa832f03923b430d552324f31bb308a9bcc4bab4dccd9"
+      "size_bytes": 3938,
+      "sha256": "85a84f38e2776bd141f2c308ed1f7dcbb0819acadd29c46ce26385c24720e448"
     },
     {
       "path": "tests/faixa-voo-4_34_1.test.js",
