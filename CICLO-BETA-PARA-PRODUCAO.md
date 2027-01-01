@@ -11,6 +11,7 @@
 - `firebase-config.js` do Beta (está vazio por segurança).
 - `VOPS_BETA_LOCAL` e o bypass local do `vops-cloud.js`.
 - `manifest.webmanifest` e `sw.js` Beta sem ajustar nomes/scope/cache.
+- A falta do vídeo de abertura: o Beta entra direto de propósito; a produção mantém o vídeo.
 - Userscript Beta com updateURL `/v-ops.beta/`.
 - Página Assistant Lab e banner de testes.
 

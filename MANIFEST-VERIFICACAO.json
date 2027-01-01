@@ -1,6 +1,6 @@
 {
   "package": "V-OPS Beta Full App + V-Drops + Assistant Beta",
-  "app_version": "4.35.5",
+  "app_version": "4.35.6",
   "vdrops_version": "0.1.3",
   "assistant_version": "0.3.4",
   "repository": "frostyvex/v-ops.beta",
@@ -8,7 +8,7 @@
   "production_repository": "frostyvex/v-ops",
   "do_not_publish_to_production": true,
   "firebase_mode": "local_only",
-  "file_count": 119,
+  "file_count": 117,
   "files": [
     {
       "path": ".github/workflows/jekyll-gh-pages.yml",
@@ -17,8 +17,8 @@
     },
     {
       "path": "CICLO-BETA-PARA-PRODUCAO.md",
-      "size_bytes": 1447,
-      "sha256": "4f937c772486c29ef1c26e99d16b75bb2d2498d3a356c6af2013dc3ccb54ddce"
+      "size_bytes": 1546,
+      "sha256": "9f4d53141bce45e55e9e9eb216795b6ae901f2d5becb70eea83a95936d13b8e8"
     },
     {
       "path": "EXEMPLOS-MENSAGENS-2.2.md",
@@ -151,9 +151,14 @@
       "sha256": "250239b5dcee637ddd7e3d60b41327b6de5429e8a561a1955727a924d1983c00"
     },
     {
+      "path": "NOTAS-VOPS-4.35.6.md",
+      "size_bytes": 340,
+      "sha256": "c404352700da3fe2b158c7edb50762e53f5ddef782cbe42dae635b85af678b53"
+    },
+    {
       "path": "PACOTE-VERSION.json",
       "size_bytes": 1247,
-      "sha256": "379fe63a1bd1348aca5075fed98d80005eb7cc25baf7998c161fab178f13bbcc"
+      "sha256": "80b3ca168213c6c5470f4f21b3028f96165e0843d23c31060c8b8f89bc1fcb3e"
     },
     {
       "path": "PUBLICAR-NO-GITHUB.txt",
@@ -332,8 +337,8 @@
     },
     {
       "path": "index.html",
-      "size_bytes": 301160,
-      "sha256": "c346e040f6c96cd2db68bb47c3bc2a18cf5e6b8cbb6ac74105a7b10e4c025e24"
+      "size_bytes": 298159,
+      "sha256": "4b2599d4aa8508357180b1686c12deffd5c8e2e9e5e319877afd10ef434aea13"
     },
     {
       "path": "manifest.webmanifest",
@@ -411,24 +416,9 @@
       "sha256": "959e1e165169b84312f8ab91c0547728d016543962ec3020ee397ba0d00f3e4d"
     },
     {
-      "path": "splash-bg.jpg",
-      "size_bytes": 18772,
-      "sha256": "383e0f127a7dd46221995821f4bce188b0b87688773e7ec7014ea621f725c474"
-    },
-    {
-      "path": "splash-poster.jpg",
-      "size_bytes": 149351,
-      "sha256": "3b86dfe33fbdb725bda6670b3ec7f2720aa419f72052e6b65a5d1c67ef3508fe"
-    },
-    {
-      "path": "splash.mp4",
-      "size_bytes": 1013070,
-      "sha256": "3c0b4d5006e674334377df4b3a03459254dc4a1b4e36ce199d504c567ba902e4"
-    },
-    {
       "path": "sw.js",
-      "size_bytes": 1861,
-      "sha256": "fc9ebde26e0f5f6559ff172c30b1e30e4f4204d92cd6d8faed84e041f34320c2"
+      "size_bytes": 1720,
+      "sha256": "23eea0839251161da7c251d83161590628def0c79707a9bdf2c7981012537c36"
     },
     {
       "path": "tests/abas-4_12.test.py",
@@ -438,7 +428,7 @@
     {
       "path": "tests/aeronaves-4_33.test.js",
       "size_bytes": 7015,
-      "sha256": "766f878739d708a3d6c8f6ca2e8da6b58c2b321ac838a130c9d179f7b41320b3"
+      "sha256": "37a2f2bd0dfbd1bea5c3f37afa5a65df90d8183c679839cb783c877b8044e48e"
     },
     {
       "path": "tests/ajustes-4_1.test.py",
@@ -508,7 +498,7 @@
     {
       "path": "tests/desembarque-assets-4_34_2.test.js",
       "size_bytes": 3680,
-      "sha256": "b27a0bfc4608b0e3184dd685b89823d763ccfeca6056d7e56c6dddd2fd8c79c5"
+      "sha256": "44ec6c65fa78ac50cb14bf398c1809c5cf1c7aa4d4b28bdbb5da22e95d11a028"
     },
     {
       "path": "tests/desembarque-imagem-4_32.test.js",
@@ -518,12 +508,12 @@
     {
       "path": "tests/desembarque-imagem-4_34.test.js",
       "size_bytes": 9867,
-      "sha256": "6eaab62eb0544e5ce288cad342478ab1a82c7495e5331a2723c8f809ada66f37"
+      "sha256": "56892b1f3c5194588609233a2b702ceef1b62c95ed4ea4861fb9dc39b8e182ec"
     },
     {
       "path": "tests/desembarque-legibilidade-4_34_3.test.js",
       "size_bytes": 3303,
-      "sha256": "3b53b0be7dcae899eb8a0b0dfc83f1c791a2956213d2c329394bdf9b66dded8b"
+      "sha256": "e3cde97f02b45a4f3855048cacb5a9289ef59ebdca856410d42fc63475f5df0a"
     },
     {
       "path": "tests/destinos-4_8_2.test.js",
@@ -548,7 +538,7 @@
     {
       "path": "tests/faixa-voo-4_34_1.test.js",
       "size_bytes": 2559,
-      "sha256": "e62a7fd6134f1d7187ae8f27b10948e364f0b06407eefbab84fe49eed3ad1dae"
+      "sha256": "833d33aac61845df1b0b726ecb936ac84b73012fc9f98157dc1379c6f5529d82"
     },
     {
       "path": "tests/fretados-4_31.test.py",
@@ -557,8 +547,8 @@
     },
     {
       "path": "tests/isolamento-4_35_5.test.py",
-      "size_bytes": 5409,
-      "sha256": "9e8124cb61948fcca9cfa933bfad85677de122e1369dcecc813a77400f3d8b4f"
+      "size_bytes": 5598,
+      "sha256": "e73f22f492cf2f6c569fbf9529518dcd41e86104b3b2666f2bab686ca0a3c06e"
     },
     {
       "path": "tests/lembretes-4_19.test.py",
@@ -593,7 +583,7 @@
     {
       "path": "versao.js",
       "size_bytes": 27,
-      "sha256": "29f09002eb03b7da5ec2ad994b3ce1e482a8fde1a44fdd01f8b6d5a43b328c3e"
+      "sha256": "7c3f3330dc2bb823019dffa005db923937fed8b431e54e27061ff9542e416315"
     },
     {
       "path": "vops-cloud.js",

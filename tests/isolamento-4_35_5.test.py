@@ -21,6 +21,7 @@ try:
     pg.goto(B); pg.wait_for_timeout(2500)
     ok('Beta abre vazio, sem ver voos, cadastro ou chave da produção',pg.evaluate("IX().length===0&&localStorage.getItem('loc6_key')===null&&Object.keys(LS('loc6_pm')).length===0&&localStorage.length===Object.keys(localStorage).filter(k=>k.startsWith('beta:')).length"))
     ok('nenhum arquivo do app dá 404',not faltas,faltas)
+    ok('entra direto, sem vídeo de abertura',pg.evaluate("!document.querySelector('video,#vops-splash')&&!performance.getEntriesByType('resource').some(r=>/splash|\\.mp4/.test(r.name))"))
     pg.goto(B+'?k=chave-do-atacante'); pg.wait_for_timeout(300); ok('link ?k= não grava chave',pg.evaluate("localStorage.getItem('loc6_key')")is None)
     for h in ['pm','key',"a'b",'pmd']:
         pg.goto(B+'?z='+str(len(res))+'#'+h); pg.wait_for_timeout(200); ok('link #'+h+' ignorado',pg.evaluate("ID")=='')
