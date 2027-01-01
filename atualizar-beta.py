@@ -58,8 +58,6 @@ def main():
     h = troca(h, r"'vops-compartilhado'", "'vops-beta-compartilhado'", 3)
     h = troca(h, r'<p class="hero-ver">', '<p class="hero-ver"><b class="beta-aviso">AMBIENTE BETA · DADOS LOCAIS · NÃO USAR EM OPERAÇÃO REAL</b><br>')
     h = troca(h, r'<div id="vops-sync" class="vsync"', '<span class="beta-selo">BETA</span><div id="vops-sync" class="vsync"')
-    # Link com # só abre voo: nunca o cadastro guardado (loc6_pm, loc6_key...).
-    h = troca(h, r'idOk=s=>/\^\[0-9A-Za-z\]\[\\w-\]\{0,79\}\$/\.test\(String\(s\)\);', 'IDCFG=/^(cd|ce|cg|cl|cm|eq|key|pm|pmd|pv|q|r21|since)$/,idOk=s=>/^[0-9A-Za-z][\\w-]{0,79}$/.test(String(s))&&!IDCFG.test(String(s));')
     h = h.replace(V, VB); grava('index.html', h)
 
     c = le('vops-cloud.js')
@@ -72,6 +70,9 @@ def main():
     d = troca(d, r' async function assertAssistantReady\(node\)\{\r?\n', " async function assertAssistantReady(node){\n  if(root.VOPS_BETA_LOCAL===true)throw Error('" + SEM_ENVIO + "');\n"); grava('v-drops.js', d)
     b = le('vops-dashboard.js'); grava('vops-dashboard.js', troca(b, r"showNotification\('V-OPS · '", "showNotification('V-OPS BETA · '"))
 
+    # Sem scripts do navegador no Beta: nada de pedir para instalar ou atualizar Assistant e botão da Petrobras.
+    e = le('vops-pendencias.js'); e = troca(e, r'ver\(AST, US\), ver\(PTB, US\)', "'', ''")
+    grava('vops-pendencias.js', troca(e, r'  function montar\(e\) \{\r?\n', "  function montar(e) {\n    if (root && root.VOPS_BETA_LOCAL === true) return [];\n"))
     sw = sw.replace(V, VB)
     sw = troca(sw, r'Service worker de produção', 'Service worker do Beta')
     sw = troca(sw, r"'vops-prod-' \+ VERSAO; // [^\n]*", "'vops-beta-' + VERSAO; // separado do cache da produção")

@@ -1,6 +1,6 @@
 {
   "name": "V-OPS Beta Full App + V-Drops + Assistant Beta",
-  "app_version": "4.69.0-beta.1",
+  "app_version": "4.81.0-beta.1",
   "vdrops_version": "0.1.13",
   "assistant_version": "0.3.4",
   "type": "isolated-github-pages-beta-app",

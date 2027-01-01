@@ -24,6 +24,7 @@ main:has(#vod){max-width:1560px;padding-top:20px}
 #vod h2{margin:0;font-size:clamp(23px,2.4vw,30px)}#vod .vhead p{margin:3px 0 0;color:var(--mu)}
 #vod .vsrc{display:flex;gap:8px;align-items:center}
 #vod .pill{display:flex;align-items:center;gap:10px;border:1px solid var(--vb);border-radius:14px;padding:7px 14px;background:var(--v1)}#vod .pill b,#vod .pill small{display:block}
+@media(max-width:600px){#vod .vsrc{flex-wrap:wrap}#vod .vsrc .pill:has(.ja){flex:1 1 100%}}#vod .pill .ja{margin-left:auto;min-height:40px;width:42px;flex:none;padding:0;display:grid;place-items:center;background:var(--v1);color:var(--tx)}#vod .ja[aria-busy] svg{animation:vodgira 1s linear infinite}@keyframes vodgira{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){#vod .ja[aria-busy] svg{animation:none}}
 #vod .pill.ok{border-color:var(--vg);background:var(--vgb)}#vod .pill.ok b{color:var(--vg)}#vod .pill.old b{color:var(--vy)}
 #vod .stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:18px}
 #vod .stat{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,var(--v2),var(--v1));border:1px solid var(--vb);border-radius:14px;padding:12px}
@@ -203,11 +204,14 @@ main:has(#vod){max-width:1560px;padding-top:20px}
   function cab(d) {
     var h = new Date().getHours(), n = '', pf = {}; try { n = root.VOPSPreposto.get().split(' ')[0]; pf = root.VOPSPreposto.perfil(); } catch (e) {}
     var g = d.g, idade = g ? (Date.now() - g.ts) / 60000 : 0, velho = g && st.dia === hoje() && idade > 30;
-    var pill = g ? '<span class="pill ' + (velho ? 'old' : 'ok') + '">' + ic(velho ? 'clock' : 'check') + '<span><b>Offvoos · ' + (g.src === 'offvoos-servidor' ? 'automático' : g.src === 'offvoos-equipe' ? 'equipe' : g.src === 'varios' ? 'várias leituras' : 'colado') + '</b><small>' + (d.todos ? g.n + ' de ' + d.todos.length + ' aeroportos · ' + (g.n > 1 ? 'mais antiga ' : '') : '') + (P.iso(new Date(g.ts)) === hoje() ? 'às ' + hm(g.ts) : 'em ' + P.br(P.iso(new Date(g.ts)))) + (velho ? ' · há ' + dur(idade) : '') + '</small></span></span>' : '<span class="pill">' + ic('alert') + '<span><b>Programação não carregada</b><small>Cole a página do Offvoos</small></span></span>';
+    var ja = link() && st.dia === hoje() && (d.todos || d.base.off) ? '<button type="button" class="ja" data-vod="ofvja"' + (auto.ja ? ' disabled aria-busy="true"' : '') + ' title="Atualizar o Offvoos agora" aria-label="' + (auto.ja ? 'Lendo o Offvoos' : 'Atualizar o Offvoos agora') + '">' + ic('refresh') + '</button>' : '';
+    var pill = g ? '<span class="pill ' + (velho ? 'old' : 'ok') + '">' + ic(velho ? 'clock' : 'check') + '<span><b>Offvoos · ' + (g.src === 'offvoos-servidor' ? 'automático' : g.src === 'offvoos-equipe' ? 'equipe' : g.src === 'varios' ? 'várias leituras' : 'colado') + '</b><small>' + (d.todos ? g.n + ' de ' + d.todos.length + ' aeroportos · ' + (g.n > 1 ? 'mais antiga ' : '') : '') + (P.iso(new Date(g.ts)) === hoje() ? 'às ' + hm(g.ts) : 'em ' + P.br(P.iso(new Date(g.ts)))) + (velho ? ' · há ' + dur(idade) : '') + '</small></span>' + ja + '</span>' : '<span class="pill">' + ic('alert') + '<span><b>Programação não carregada</b><small>' + (ja ? 'Toque na seta ao lado ou cole a página' : 'Cole a página do Offvoos') + '</small></span>' + ja + '</span>';
     if (auto.erro && link()) pill += '<span class="pill old">' + ic('alert') + '<span><b>Leitura automática parada</b><small>' + esc(auto.erro) + '</small></span></span>';
+    var pj = st.dia === hoje() ? '<button type="button" class="ja" data-vod="ptabre" title="Abrir o painel da Petrobras" aria-label="Atualizar pelo painel da Petrobras">' + ic('refresh') + '</button>' : '';
+    if (!d.pt && pj) pill += '<span class="pill">' + ic('alert') + '<span><b>Petrobras</b><small>Toque na seta para conferir</small></span>' + pj + '</span>';
     if (d.pt) { var df = d.prog.filter(function (r) { return r.dif && r.dif.length; }).length, cf = d.prog.filter(function (r) { return r.dif && !r.dif.length; }).length, so = d.prog.filter(function (r) { return r.v.soPt; }).length;
-      pill += '<span class="pill' + (df ? ' old' : '') + '">' + ic(df ? 'alert' : 'check') + '<span><b>Petrobras · ' + (g ? df ? df + (df === 1 ? ' diferença' : ' diferenças') : cf ? 'confere' : 'colado' : 'colado') + '</b><small>' + [(P.iso(new Date(d.pt.ts)) === hoje() ? 'das ' : 'de ' + P.br(P.iso(new Date(d.pt.ts))) + ' ') + hm(d.pt.ts), g && cf ? cf + (cf === 1 ? ' igual' : ' iguais') : '', so ? so + ' só nele' : ''].filter(Boolean).join(' · ') + '</small></span></span>'; }
-    return '<div class="vhead"><div><h2>' + (h < 5 ? 'Boa noite' : h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite') + (n ? ', ' + esc(n) : '') + '</h2><p>' + esc([pf.funcao, pf.empresa].filter(Boolean).join(' · ')) + (pf.funcao || pf.empresa ? ' · ' : '') + 'Visão operacional de ' + esc(d.base.nome) + '</p></div><div class="vsrc">' + pill + btn('colar', g ? 'Atualizar' : 'Colar programação', 'refresh', g ? '' : 'p') + '</div></div>';
+      pill += '<span class="pill' + (df ? ' old' : '') + '">' + ic(df ? 'alert' : 'check') + '<span><b>Petrobras · ' + (g ? df ? df + (df === 1 ? ' diferença' : ' diferenças') : cf ? 'confere' : 'lida' : 'lida') + '</b><small>' + [(P.iso(new Date(d.pt.ts)) === hoje() ? 'das ' : 'de ' + P.br(P.iso(new Date(d.pt.ts))) + ' ') + hm(d.pt.ts), g && cf ? cf + (cf === 1 ? ' igual' : ' iguais') : '', so ? so + ' só nele' : ''].filter(Boolean).join(' · ') + '</small></span>' + pj + '</span>'; }
+    return '<div class="vhead"><div><h2>' + (h < 5 ? 'Boa noite' : h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite') + (n ? ', ' + esc(n) : '') + '</h2><p>' + esc([pf.funcao, pf.empresa].filter(Boolean).join(' · ')) + (pf.funcao || pf.empresa ? ' · ' : '') + 'Visão operacional de ' + esc(d.base.nome) + '</p></div><div class="vsrc">' + pill + btn('colar', g ? 'Colar' : 'Colar programação', 'copy', g ? '' : 'p') + '</div></div>';
   }
   function stats(d) {
     var a = d.prog, c = function (f) { return a.filter(f).length; };
@@ -316,10 +320,10 @@ main:has(#vod){max-width:1560px;padding-top:20px}
   /* ---------- janelas ---------- */
   function fechar() { var x = doc.getElementById('vod-ov'); if (x) x.remove(); st.dlg = ''; }
   function janela(k, html) { fechar(); var x = doc.createElement('div'); x.id = 'vod-ov'; x.className = 'vod-ov'; x.innerHTML = '<div class="bxx" role="dialog" aria-modal="true">' + html + '</div>'; doc.body.appendChild(x); st.dlg = k; var f = x.querySelector('textarea,input'); if (f) f.focus(); }
-  var PT = 'https://transporteaereo.petrobras.com.br/A18040_App/Generic?PageUrl=paineldevoos&amp;MenuName=Painel%20de%20voos';
+  var PT = 'https://transporteaereo.petrobras.com.br/A18040_App/Generic?PageUrl=paineldevoos&MenuName=Painel%20de%20voos';
   function dlgColar() {
     var b = A.atual();
-    janela('colar', '<h3>Colar a programação</h3><b>Offvoos</b> <span class="mut">(principal)</span><ol style="padding-left:20px;margin:8px 0"><li>Abra a ' + (emTodos() ? 'página de ' : '<a href="https://offvoos.com.br/' + esc(b.off || '') + '" target="_blank" rel="noopener noreferrer">página de ' + esc(b.cid || b.nome) + '</a> ou a de ') + '<a href="https://offvoos.com.br/voos" target="_blank" rel="noopener noreferrer">todos os voos</a>. O V-OPS separa cada voo no aeroporto certo.</li><li>No computador: Ctrl+A e Ctrl+C. No celular: segure o dedo no texto, "Selecionar tudo", "Copiar".</li><li>Volte aqui e cole.</li></ol><b>Painel da Petrobras</b> <span class="mut">(complemento)</span><p style="margin:4px 0 10px">Abra o <a href="' + PT + '" target="_blank" rel="noopener noreferrer">Painel de voos</a>, espere a lista aparecer na aba <b>Partidas</b>, copie tudo e cole aqui também. Ele confere o Offvoos e acrescenta o que faltar, sem trocar nada.</p><textarea id="vod-tx" placeholder="Cole aqui a página inteira. O V-OPS reconhece de qual site veio." aria-label="Texto da página copiada"></textarea><div id="vod-er" role="alert" style="margin-top:6px"></div><div class="row" style="margin-top:12px">' + btn('lerprog', 'Montar a lista', 'check', 'p') + btn('fechar', 'Cancelar', 'x') + '</div>');
+    janela('colar', '<h3>Colar a programação</h3><b>Offvoos</b> <span class="mut">(principal)</span><ol style="padding-left:20px;margin:8px 0"><li>Abra a ' + (emTodos() ? 'página de ' : '<a href="https://offvoos.com.br/' + esc(b.off || '') + '" target="_blank" rel="noopener noreferrer">página de ' + esc(b.cid || b.nome) + '</a> ou a de ') + '<a href="https://offvoos.com.br/voos" target="_blank" rel="noopener noreferrer">todos os voos</a>. O V-OPS separa cada voo no aeroporto certo.</li><li>No computador: Ctrl+A e Ctrl+C. No celular: segure o dedo no texto, "Selecionar tudo", "Copiar".</li><li>Volte aqui e cole.</li></ol><b>Painel da Petrobras</b> <span class="mut">(complemento)</span>' + dicaPainel() + '<p style="margin:4px 0 10px">Ou, no computador: abra o <a href="' + esc(PT) + '" target="_blank" rel="noopener noreferrer">Painel de voos</a>, espere a lista aparecer na aba <b>Partidas</b>, copie tudo e cole aqui também. Ele confere o Offvoos e acrescenta o que faltar, sem trocar nada.</p><textarea id="vod-tx" placeholder="Cole aqui a página inteira. O V-OPS reconhece de qual site veio." aria-label="Texto da página copiada"></textarea><div id="vod-er" role="alert" style="margin-top:6px"></div><div class="row" style="margin-top:12px">' + btn('lerprog', 'Montar a lista', 'check', 'p') + btn('fechar', 'Cancelar', 'x') + '</div>');
   }
   function aviso(t) { var e = doc.getElementById('vod-er'); if (e) e.innerHTML = '<div class="w">' + esc(t) + '</div>'; else say(t); }
   function lerProg(t, de) {
@@ -347,13 +351,49 @@ main:has(#vod){max-width:1560px;padding-top:20px}
     e.scrollIntoView({ block: 'nearest' });
   }
 
-  function lerPetro(q) {
-    if (!q.lidos) return aviso(q.fora ? 'Este painel não tem voos dos aeroportos do V-OPS agora.' : 'Reconheci o painel da Petrobras, mas não consegui ler os voos. Espere a lista carregar e copie de novo.');
-    if (P.pareceChegadas(q)) return aviso('Os horários parecem ser da aba Chegadas. No painel da Petrobras, toque em Partidas, copie tudo e cole de novo.');
-    if (!P.gravarPt(q)) return aviso('Não foi possível salvar neste aparelho.');
+  /* Confere e guarda a lista do painel da Petrobras. Serve para o texto colado e para o botão do navegador. */
+  function guardaPetro(q) {
+    var nao = function (m) { return { ok: false, msg: m }; };
+    if (!q.lidos) return nao(q.fora ? 'Este painel não tem voos dos aeroportos do V-OPS agora.' : 'Reconheci o painel da Petrobras, mas não consegui ler os voos. No celular, a página não mostra o aeroporto: use a seta da Petrobras no Dashboard. No computador, espere a lista carregar e tente de novo.');
+    if (P.pareceChegadas(q)) return nao('Os horários parecem ser da aba Chegadas. No painel da Petrobras, toque em Partidas e tente de novo.');
+    if (!P.gravarPt(q)) return nao('Não foi possível salvar neste aparelho.');
     var b = A.atual(), td = emTodos(), D = {}, n = 0; (td ? A.bases() : [b]).forEach(function (x) { var y = q.bases[x.icao] || {}; Object.keys(y).forEach(function (k) { D[k] = (D[k] || []).concat(y[k]); }); }); var dias = Object.keys(D).sort(); dias.forEach(function (k) { n += D[k].length; });
-    if (dias.length && !D[st.dia]) st.dia = dias[0]; st.aba = 'prog';
-    fechar(); render(); say('Painel da Petrobras: ' + q.lidos + ' voos lidos, ' + n + ' de ' + (td ? 'todos os aeroportos' : b.nome) + (q.ignorados ? ' · ' + q.ignorados + ' não lidos' : ''));
+    return { ok: true, dias: dias, msg: 'Painel da Petrobras: ' + q.lidos + ' voos lidos, ' + n + ' de ' + (td ? 'todos os aeroportos' : b.nome) + (q.ignorados ? ' · ' + q.ignorados + ' não lidos' : '') };
+  }
+  function lerPetro(q) {
+    var r = guardaPetro(q); if (!r.ok) return aviso(r.msg);
+    if (r.dias.length && r.dias.indexOf(st.dia) < 0) st.dia = r.dias[0]; st.aba = 'prog';
+    fechar(); render(); say(r.msg);
+  }
+  /* Botão "Enviar ao V-OPS" no painel da Petrobras (assistant/vops-painel-petrobras.user.js). Conversa por atributos deste elemento.
+     Quem está no meio de outra coisa não é interrompido: a lista é guardada e a tela só muda se estiver livre. */
+  var ponte = null;
+  function recebePainel(v) {
+    var q = P && A && typeof v.texto === 'string' && v.texto.length < 400000 ? P.parsePetrobras(v.texto) : null;
+    var r = q && q.total ? guardaPetro(q) : { ok: false, msg: 'O V-OPS não reconheceu a lista. Espere ela carregar e tente de novo.' };
+    if (r.ok) { if (st.dlg === 'colar') fechar(); if (livre()) render(); say(r.msg); }
+    return r;
+  }
+  function ligaPonte() {
+    if (!doc.documentElement || !root.MutationObserver) return;
+    ponte = doc.createElement('div'); ponte.id = 'vops-painel-ptbr'; ponte.hidden = true; doc.documentElement.appendChild(ponte);
+    new root.MutationObserver(function () {
+      var v; try { v = JSON.parse(ponte.getAttribute('data-envio')); } catch (e) { return; }
+      if (!v || !v.id) return;
+      var r = recebePainel(v); ponte.setAttribute('data-resposta', JSON.stringify({ id: v.id, ok: r.ok, msg: r.msg }));
+    }).observe(ponte, { attributes: true, attributeFilter: ['data-envio'] });
+  }
+  function temBotao() { return !!(ponte && ponte.getAttribute('data-script')); }
+  function dicaPainel() { return '<div style="margin:8px 0">' + btn('ptabre', temBotao() ? 'Abrir o painel e enviar' : 'Enviar com um toque', 'refresh') + '</div>'; }
+  /* Seta da Petrobras: com o script instalado, abre o painel; sem ele, mostra como instalar neste aparelho. */
+  function abrePainel() {
+    if (temBotao()) { if (st.dlg === 'colar') fechar(); root.open(PT, '_blank', 'noopener'); return; }
+    var ua = root.navigator.userAgent, ip = /iPhone|iPad|iPod/i.test(ua) || /Macintosh/i.test(ua) && root.navigator.maxTouchPoints > 1, an = /Android/i.test(ua), ff = /Firefox\//i.test(ua), app = root.navigator.standalone === true || !!(root.matchMedia && root.matchMedia('(display-mode: standalone)').matches);
+    var A1 = function (u, t) { return '<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + t + '</a>'; }, ext = ip ? 'Userscripts' : 'Tampermonkey';
+    var on = ip && app ? 'Abra o V-OPS pelo Safari: o ícone da tela de início não aceita scripts.' : an && !ff ? 'No Android, abra o V-OPS pelo Firefox, o mesmo navegador do Assistant.' : '';
+    janela('petro', '<h3>Painel da Petrobras com um toque</h3><p style="margin:0 0 8px">Instale uma vez neste aparelho. Depois, a seta da Petrobras abre o painel e lá é só tocar em <b>Enviar ao V-OPS</b>.</p>' + (on ? '<div class="w">' + on + '</div>' : '')
+      + '<ol style="padding-left:20px;margin:8px 0"><li>' + A1(ip ? 'https://apps.apple.com/br/app/userscripts/id1463298887' : ff ? 'https://addons.mozilla.org/pt-BR/firefox/addon/tampermonkey/' : 'https://www.tampermonkey.net/', 'Instale o ' + ext) + '. Se já usa o Assistant, pule este passo.</li><li>' + A1('assistant/vops-painel-petrobras.user.js', 'Instale o botão do painel')
+      + (ip ? '. Na página que abrir, toque no ícone de extensões do Safari, em Userscripts, e confirme a instalação.' : ' e confirme em Instalar.') + '</li><li>Volte aqui e toque em Já instalei.</li></ol><div class="row" style="margin-top:12px">' + btn('recarrega', 'Já instalei', 'refresh', 'p') + btn('fechar', 'Fechar', 'x') + '</div>');
   }
 
   /* ---------- leitura automática e avisos ---------- */
@@ -399,8 +439,8 @@ main:has(#vod){max-width:1560px;padding-top:20px}
       vez[b.icao] = Date.now(); return p.then(function () { return busca(u, b); }).catch(function () {});
     }, Promise.resolve());
   }
-  function busca(u, b) {
-    return root.fetch(u + '&b=' + b.off, { credentials: 'omit', referrerPolicy: 'no-referrer' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
+  function busca(u, b, ja) {
+    return root.fetch(u + '&b=' + b.off + (ja ? '&agora=1' : ''), { credentials: 'omit', referrerPolicy: 'no-referrer' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
       if (!j.ok || !j.dados) return j;
       var ds = P.doServidor(j.dados.voos); Object.keys(ds).forEach(function (d) { var g = P.ler(b.icao, d); if (!g || g.ts < j.dados.ts) guardar(b.icao, d, { src: 'offvoos-servidor', ts: j.dados.ts, ignorados: 0, flights: ds[d] }); });
       manda(b.icao, hoje()); return j;
@@ -432,7 +472,26 @@ main:has(#vod){max-width:1560px;padding-top:20px}
       outros().then(function () { if (emTodos() && livre()) render(); });
     }).catch(function () { auto.erro = 'Sem resposta do script da sua conta Google.'; }).then(function () { auto.on = false; if (livre()) render(); return !auto.erro; });
   }
-  function livre() { var v = doc.getElementById('vod'); return v && !st.dlg && !v.contains(doc.activeElement) && !v.querySelector('details[open]'); }
+  /* Botão "Atualizar" do quadrinho do Offvoos: pede ao script para ler agora. O script decide se já passou tempo suficiente. */
+  function atualizarJa() {
+    var u = link(), bs = (emTodos() ? A.bases() : [A.atual()]).filter(function (b) { return b.off; }); if (!u || auto.ja || !bs.length) return Promise.resolve(false);
+    if (root.navigator.onLine === false) { say('Sem internet agora.'); return Promise.resolve(false); }
+    var antes = {}, L = []; bs.forEach(function (b) { var g = P.ler(b.icao, hoje()); antes[b.icao] = g ? g.ts : 0; });
+    auto.ja = true; render();
+    return bs.reduce(function (p, b) {
+      return p.then(function () { return busca(u, b, true); }).catch(function () { return null; }).then(function (j) { vez[b.icao] = Date.now(); L.push({ b: b, j: j && j.ok ? j : null }); });
+    }, Promise.resolve()).then(function () {
+      auto.ja = false; if (doc.getElementById('vod')) render();
+      var ts = L.map(function (x) { return x.j && x.j.dados ? +x.j.dados.ts : 0; }).filter(Boolean), nov = L.filter(function (x) { return x.j && x.j.dados && +x.j.dados.ts > antes[x.b.icao]; }).length;
+      var ruim = L.filter(function (x) { return !x.j || x.j.erro; }), h = ts.length ? hm(Math.min.apply(null, ts)) : '', velho = L.some(function (x) { return x.j && !x.j.naHora; });
+      if (!ts.length) say('Não consegui atualizar o Offvoos agora.' + (ruim[0] && ruim[0].j ? ' ' + ruim[0].j.erro : ''));
+      else if (ruim.length) say('Não consegui atualizar: ' + ruim.map(function (x) { return x.b.nome; }).join(', ') + '. Fica a última leitura.');
+      else if (velho) say('Última leitura do script: ' + h + '. Para ler na hora, troque o script no Google pela versão nova.');
+      else say(nov ? 'Offvoos atualizado às ' + h + '.' : 'Já estava atualizado. Última leitura às ' + h + '.');
+      return !ruim.length;
+    });
+  }
+  function livre() { var v = doc.getElementById('vod'); return v && !st.dlg && !v.contains(doc.activeElement) && !v.querySelector('details[open]:not(.blk)'); }   /* os blocos de recolher (.blk) ficam abertos o tempo todo: não podem travar a atualização */
   /* ---------- o link está certo? Confere os aeroportos do script sem abrir o Offvoos: só lê o que o script já guardou ---------- */
   var sit = { s: '', t: '', itens: [], at: 0, on: false, seguidas: 0 }, K_SIT = 'vops_ofv_aviso';
   function soAdm() { try { return !!root.VOPSCloud.isAdmin(); } catch (e) { return false; } }
@@ -525,7 +584,7 @@ main:has(#vod){max-width:1560px;padding-top:20px}
     grupo: function (a) { st.fechado[a] = !st.fechado[a]; render(); },
     dia: function (a) { if (a === '0') st.dia = hoje(); else { var x = new Date(st.dia + 'T12:00:00'); x.setDate(x.getDate() + +a); st.dia = P.iso(x); } st.sel = ''; render(); },
     soeste: function (a) { trocar(a); },
-    colar: dlgColar, fechar: fechar, novo: newFlight, assumir: assumir, copiar: copy,
+    ofvja: atualizarJa, ptabre: abrePainel, recarrega: function () { root.location.reload(); }, colar: dlgColar, fechar: fechar, novo: newFlight, assumir: assumir, copiar: copy,
     progde: function (a) { var t = doc.getElementById('vod-tx'); if (t && A.base(a)) lerProg(t.value, a); },
     lerprog: function () { lerProg(doc.getElementById('vod-tx').value); },
     metar: function () { var b = A.atual(); janela('metar', '<h3>Colar METAR ou TAF de ' + esc(b.icao) + '</h3><p class="sm">Cole a mensagem como ela vem na REDEMET. Só aceito a do próprio aeroporto.</p><textarea id="vod-tx" placeholder="METAR ' + esc(b.icao) + ' ..."></textarea><div id="vod-er" role="alert"></div><div class="row" style="margin-top:12px">' + btn('lermetar', 'Usar', 'check', 'p') + btn('fechar', 'Cancelar', 'x') + '</div>'); },
@@ -543,6 +602,7 @@ main:has(#vod){max-width:1560px;padding-top:20px}
     largar: function () { var r = achar(dados()); if (!r || !r.own) return; if (activeId() === r.own.id && root.clr) root.clr(); root.del(r.own.id); render(); }
   };
   if (doc.addEventListener) {
+    ligaPonte();
     doc.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-vod]'); if (!b) { if (e.target.id === 'vod-ov') fechar(); return; } if (acoes[b.dataset.vod]) acoes[b.dataset.vod](b.dataset.arg); });
     doc.addEventListener('keydown', function (e) { if (e.key === 'Escape' && st.dlg) fechar(); });
     doc.addEventListener('input', function (e) { if (e.target.id !== 'vod-search') return; st.busca = e.target.value; var p = e.target.selectionStart; render(); var q = doc.getElementById('vod-search'); q.focus(); try { q.setSelectionRange(p, p); } catch (x) {} });
@@ -562,5 +622,5 @@ main:has(#vod){max-width:1560px;padding-top:20px}
     var d = st.dia; st.dia = hoje();
     try { return dados().mine.map(function (r) { var m = r.own.m, f = r.own.f; return { id: r.own.id, num: String(r.v.num || (/^[\w\-]{1,20}$/.test(m.atend || '') ? m.atend : '')).slice(0, 20), un: nomeDest(r.v).slice(0, 40), ac: String(r.v.prefix || '').slice(0, 20), cia: String(r.v.cia || '').slice(0, 40), etd: String(r.etd || '').slice(0, 5), sit: r.txt, ida: (f.ida || []).length, ret: (f.ret || []).length }; }); } finally { st.dia = d; }
   }
-  root.VOPSDashboard = { usoHoje: usoHoje, open: open, render: render, refresh: render, openFlight: openFlight, newFlight: newFlight, copy: copy, assumir: assumir, colar: lerProg, confereLink: confere, vigia: vigia, cartaoAuto: cartaoAuto, salvarLink: salvarLink, puxar: puxar, recebe: recebe, pintaEquipe: pintaEquipe, ligarEquipe: ligarEquipe, avisos: avisos, selecionar: function (k) { st.sel = k; render(); }, dados: function () { return dados(); }, estado: st };
+  root.VOPSDashboard = { usoHoje: usoHoje, open: open, render: render, refresh: render, openFlight: openFlight, newFlight: newFlight, copy: copy, assumir: assumir, colar: lerProg, confereLink: confere, vigia: vigia, cartaoAuto: cartaoAuto, offvoosRuim: function () { return link() && sit.s === 'ruim' && sit.seguidas > 1 ? sit.t : ''; }, instalarPainel: abrePainel, salvarLink: salvarLink, puxar: puxar, recebe: recebe, pintaEquipe: pintaEquipe, ligarEquipe: ligarEquipe, avisos: avisos, selecionar: function (k) { st.sel = k; render(); }, dados: function () { return dados(); }, estado: st };
 })(typeof window !== 'undefined' ? window : null, typeof document !== 'undefined' ? document : null);
