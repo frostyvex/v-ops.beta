@@ -1,10 +1,11 @@
-/* V-OPS Beta · service worker: deixa o Beta funcionar sem internet.
-   Tenta a internet primeiro; offline, usa só a cópia guardada pelo próprio Beta, nunca a do V-Ops de produção.
-   Para forçar atualização em todos os aparelhos, troque o número SÓ em versao.js. */
-importScripts('versao.js');
+/* V-OPS 4.69.0-beta.1 · Service worker do Beta.
+   Service worker: deixa o painel funcionar sem internet.
+   Estratégia: tenta a internet primeiro (pega a versão nova); se estiver offline, usa a cópia guardada.
+   Para forçar atualização em todos os aparelhos, troque o número SÓ em versao.js (único lugar da versão). */
+importScripts('versao.js?v=4.69.0-beta.1');
 const VERSAO = 'v-ops-' + self.VOPS_VERSAO;
-const CACHE = 'vops-beta-' + VERSAO;
-const ARQUIVOS = ['./', './index.html', './beta-isolamento.js', './versao.js', './preposto.js', './vops-diagnostics.js', './v-drops.js', './desembarque-imagem.js', './planilha-operacional.js', './vops-cloud.js', './firebase-config.js', './manifest.webmanifest', './apple-touch-icon-v2.png', './favicon-64-v2.png', './icon-192-v2.png', './icon-512-v2.png', './icon-maskable-192-v2.png', './icon-maskable-512-v2.png', './pdf.min.mjs', './pdf.worker.min.mjs'];
+const CACHE = 'vops-beta-' + VERSAO; // separado do cache da produção
+const ARQUIVOS = ['./', './index.html', './beta-isolamento.js', './beta-faixa.js', './versao.js', './preposto.js', './vops-empresas.js', './vops-diagnostics.js', './v-drops.js', './desembarque-imagem.js', './planilha-operacional.js', './vops-programacao.js', './vops-aero.js', './vops-tempo.js', './vops-texto.js', './vops-cadastro.js', './vops-dashboard.js', './vops-uso.js', './vops-contas.js', './vops-cloud.js', './firebase-config.js', './manifest.webmanifest', './apple-touch-icon-v2.png', './favicon-64-v2.png', './icon-192-v2.png', './icon-512-v2.png', './icon-maskable-192-v2.png', './icon-maskable-512-v2.png', './vendor/pdfjs/pdf.min.mjs', './vendor/pdfjs/pdf.worker.min.mjs'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARQUIVOS)).then(() => self.skipWaiting()));
@@ -12,18 +13,49 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(ks => Promise.all(ks.filter(k => k.startsWith('vops-beta-') && k !== CACHE).map(k => caches.delete(k))))
+      .then(ks => Promise.all(ks.filter(k => k.startsWith('vops-beta-v-ops-') && k !== CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
+/* PDF vindo do menu Compartilhar do celular (share_target do manifest). Fica só neste aparelho, numa caixa à parte,
+   até o index.html abrir o Novo voo; lá ele é lido e apagado na hora. Nada vai para a internet. */
+const CAIXA = 'vops-beta-compartilhado';
+async function recebePdf(r) {
+  let volta = './?compartilhado=erro';
+  try {
+    const fs = (await r.formData()).getAll('pdf').filter(f => f && typeof f !== 'string');
+    if (fs.length) {
+      const c = await caches.open(CAIXA);
+      await c.put('./pdf-compartilhado', new Response(fs[0], { headers: { 'Content-Type': fs[0].type || 'application/pdf', 'X-Nome': encodeURIComponent(fs[0].name || 'manifesto.pdf'), 'X-Total': String(fs.length) } }));
+      volta = './?compartilhado=1';
+    }
+  } catch (x) {}
+  return Response.redirect(new URL(volta, self.registration.scope).href, 303);
+}
 self.addEventListener('fetch', e => {
   const r = e.request;
+  if (r.method === 'POST' && r.url === new URL('./compartilhar', self.registration.scope).href) { e.respondWith(recebePdf(r)); return; }
   if (r.method !== 'GET') return;
   const u = new URL(r.url);
-  if (u.origin !== location.origin) return;
+
+  /* SDK do Firebase (gstatic): guarda a cópia para o app abrir offline depois da primeira visita. */
+  if (u.hostname === 'www.gstatic.com' && u.pathname.indexOf('/firebasejs/') === 0) {
+    e.respondWith(
+      caches.match(r).then(m => m || fetch(r).then(res => {
+        const c = res.clone();
+        caches.open(CACHE).then(x => x.put(r, c));
+        return res;
+      }))
+    );
+    return;
+  }
+
+  if (u.origin !== location.origin) return; // não mexe no Google/WhatsApp
+  /* Link do Assistant: se o service worker responder, o Tampermonkey não vê a abertura e a pessoa cai na tela de código. */
+  if (r.mode === 'navigate' && /\.user\.js$/i.test(u.pathname)) return;
   e.respondWith(
     fetch(r)
-      .then(res => { if (res.ok) { const c = res.clone(); caches.open(CACHE).then(x => x.put(r, c)); } return res; })
-      .catch(() => caches.open(CACHE).then(x => x.match(r, { ignoreSearch: true }).then(m => m || (r.mode === 'navigate' ? x.match('./index.html') : Response.error()))))
+      .then(res => { const c = res.clone(); caches.open(CACHE).then(x => x.put(r, c)); return res; })
+      .catch(() => caches.match(r).then(m => m || caches.match('./index.html')))
   );
 });

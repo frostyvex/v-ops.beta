@@ -1,7 +1,7 @@
 {
   "name": "V-OPS Beta Full App + V-Drops + Assistant Beta",
-  "app_version": "4.35.6",
-  "vdrops_version": "0.1.3",
+  "app_version": "4.69.0-beta.1",
+  "vdrops_version": "0.1.13",
   "assistant_version": "0.3.4",
   "type": "isolated-github-pages-beta-app",
   "entry": "index.html",
@@ -13,7 +13,7 @@
   "production_userscript_matches": false,
   "sharepoint_target": "MV23",
   "assistant_update_url": "https://frostyvex.github.io/v-ops.beta/assistant/vops-assistant.user.js",
-  "fills_form": true,
+  "fills_form": false,
   "submits_form": false,
   "uses_demo_and_live_payloads": true,
   "image_transfer": "PNG to Teams clipboard and V-Drops/Assistant; clipboard paste fallback; 15-minute expiry; attendance-bound; 8 MB max",

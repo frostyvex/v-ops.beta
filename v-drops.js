@@ -1,49 +1,162 @@
-/* V-Drops 0.1.3 · integração aditiva V-OPS → V-OPS Assistant.
+/* V-Drops 0.1.13 · integração aditiva V-OPS → V-OPS Assistant.
    Somente leitura do atendimento ativo. Não salva no SharePoint nem altera S.
 */
 (function(root){'use strict';
- const KEY='vops-assistant-live-payload-v1', BRIDGE='vops-assistant-bridge-v1', LIST_ID='7DF668AF-10ED-41F0-B197-60DA80BCE846';
+ const KEY='vops-assistant-live-payload-v1', BRIDGE='vops-assistant-bridge-v1';
+ const TARGETS={
+  BAC:{listId:'B9786853-2C4A-402F-9BF6-A4EA74403B36',site:'/teams/TT-Jacarepagu-BACALHAU',modernPath:'/teams/TT-Jacarepagu-BACALHAU/Lists/Status de Voos/NewForm.aspx'},
+  MV15:{listId:'AE2DEB22-8D27-48EB-BD4C-E2D2177C31CE',site:'/teams/TT-FaroldeSoTom-MV15MV18MV33'},
+  MV18:{listId:'E544208F-4AFC-4089-99AD-A5F4E722122B',site:'/teams/TT-FaroldeSoTom-MV18'},
+  MV20:{listId:'6C09042E-7B86-4881-B97D-CAE2C26B7557',site:'/teams/TT-Jacarepagu-MV20',modernPath:'/teams/TT-Jacarepagu-MV20/Lists/Status de Voos/NewForm.aspx'},
+  MV22:{listId:'',site:'/teams/TT-Jacarepagu-MV22',modernPath:'/teams/TT-Jacarepagu-MV22/Lists/Status de Voos/NewForm.aspx'},
+  MV23:{listId:'7DF668AF-10ED-41F0-B197-60DA80BCE846',site:'/teams/TT-Jacarepagu-MV23',modernPath:'/teams/TT-Jacarepagu-MV23/Lists/Status de Voos/NewForm.aspx'},
+  MV24:{listId:'B916B26E-62EE-4110-92C5-01B30476DFE1',site:'/teams/TT-Jacarepagu-MV24',modernPath:'/teams/TT-Jacarepagu-MV24/Lists/Status de Voos/NewForm.aspx'},
+  MV26:{listId:'8C866DEF-12FF-47F3-B4B2-46B587C1F789',site:'/teams/TT-Jacarepagu-MV26',modernPath:'/teams/TT-Jacarepagu-MV26/Lists/Status de Voos/NewForm.aspx'},
+  MV27:{listId:'C597CD08-13CC-4C46-B4B7-C37E5F855EAE',site:'/teams/TT-Jacarepagu-MV27',modernPath:'/teams/TT-Jacarepagu-MV27/Lists/Status de Voos/NewForm.aspx'},
+  MV29:{listId:'D427FB76-D8E3-4D96-B08C-633C95832749',site:'/teams/TT-Maca-MV29'},
+  MV30:{listId:'47B2A38D-3F3F-4400-86D5-3BCCF93A0D36',site:'/teams/TT-Jacarepagu-MV30',modernPath:'/teams/TT-Jacarepagu-MV30/Lists/Status de Voos/NewForm.aspx'},
+  MV31:{listId:'FB3C4305-EADB-4333-8E62-54A49889D897',site:'/teams/TT-CaboFrio-MV31'},
+  MV32:{listId:'E11050F8-93F7-44D9-8E19-F07C827DF3F8',site:'/teams/TT-Maric-MV32'},
+  MV33:{listId:'B8ED4674-DBCD-4E56-8A72-4C99E63EE3E6',site:'/teams/TT-FaroldeSoTom-MV33'},
+  TEMIS:{listId:'DD36107B-3018-4374-805C-9372059B9D6D',site:'/teams/TT-Jacarepagu-TEMIS'}
+ };
+ // Endereço do formulário Novo item. Pela página da lista onde o caminho é conhecido (igual à MV23, que já funcionou no tablet); as demais, pelo código da lista.
+ function formUrl(unit){const t=TARGETS[norm(unit).toUpperCase()];if(!t)return '';const base='https://modec.sharepoint.com';return t.modernPath?base+encodeURI(t.modernPath):base+t.site+'/_layouts/15/listform.aspx?PageType=8&ListId=%7B'+t.listId+'%7D'}
  const TYPES=['Regular','Fretado','Vip','Humanitário','Aproveitamento'];
  const norm=v=>String(v==null?'':v).replace(/\s+/g,' ').trim();
  const diag=(level,area,message,details)=>{try{if(root.VOPSDiagnostics&&root.VOPSDiagnostics.log)root.VOPSDiagnostics.log(level,area,message,details)}catch(_){}};
  const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  function snapshot(){if(!root.vopsBridge||typeof root.vopsBridge.snapshot!=='function')throw Error('O atendimento ativo não está disponível. Abra um voo salvo primeiro.');const s=root.vopsBridge.snapshot();if(!s||!s.m)throw Error('O atendimento não contém os dados principais.');return s}
- function inferType(m){const u=norm(m.unit).toUpperCase();if(u==='BAC'||u==='BACALHAU'||u==='MV27')return 'Fretado';return 'Regular'}
+ function inferType(m){const u=norm(m.unit).toUpperCase();if(u==='BAC'||u==='BACALHAU'||u==='MV27'||u==='TEMIS')return 'Fretado';return 'Regular'}
+ // O V-OPS guarda DD/MM/AAAA; o contrato do Assistant usa AAAA-MM-DD. Data inválida vira vazio e bloqueia o envio.
+ function isoDate(v){const t=norm(v);let m=t.match(/^(\d{2})\/(\d{2})\/(\d{4})$/),y,mo,d;if(m){d=m[1];mo=m[2];y=m[3]}else if((m=t.match(/^(\d{4})-(\d{2})-(\d{2})$/))){y=m[1];mo=m[2];d=m[3]}else return '';const x=new Date(Date.UTC(+y,+mo-1,+d));return x.getUTCMonth()===+mo-1&&x.getUTCDate()===+d?`${y}-${mo}-${d}`:''}
+ const showValue=v=>{const m=String(v==null?'':v).match(/^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}:\d{2}))?$/);return m?`${m[3]}/${m[2]}/${m[1]}${m[4]?' '+m[4]:''}`:v};
+ /* Como terminou o voo para a MODEC: 'transferido', 'sim' (teve desembarque), 'nao' (não precisou) ou '' (não dá para saber).
+    A resposta fica no voo em S.desModec; vopsDesembarque também reconhece voo antigo que já tem carro ou relatório. */
+ function situacao(s){let v='';try{if(typeof root.vopsDesembarque==='function')v=root.vopsDesembarque(s)||''}catch(_){}return v||(s.tr?'transferido':s.desModec==='nao'||s.desModec==='sim'?s.desModec:'')}
+ /* Usou a transferência: Sim. Teve (ou dispensou) desembarque: Não. Os dois sinais juntos, ou nenhum: vazio, para a pessoa responder. */
+ function transferidoDoVoo(s){const m=situacao(s),t=s.tr===true||s.tr===1||s.tr==='1',resp=s.desModec==='sim'||s.desModec==='nao';if(t)return resp?'':'Sim';return m==='sim'||m==='nao'||s.tr===0||s.tr===false?'Não':''}
+ const TEXTO={desembarque:'Desembarque. Informações completas no anexo.',hotel:'As informações do retorno ao hotel dos colaboradores MODEC estão no anexo.',nao:'Não houve necessidade de desembarque logístico para colaboradores MODEC.'};
+ function destino(s,rs,opts){const t=rs.transferido||transferidoDoVoo(s);return (opts&&opts.destinoDesembarque)||rs.destino||(t==='Sim'?'hotel':situacao(s)==='nao'?'nao':'desembarque')}
  function getFields(s,opts){const m=s.m||{},man=s.man||{},unit=norm(m.unit),prefix=norm(m.prefix),pre=root.VOPSPreposto&&root.VOPSPreposto.get?root.VOPSPreposto.get():'';
   const aircraft=(root.VOPSCloud&&root.VOPSCloud.listas?root.VOPSCloud.listas().aeronaves||[]:[]).find(x=>norm(x.prefix).toUpperCase()===prefix.toUpperCase());
   const model=norm(m.nmod||(aircraft&&aircraft.modelo)||''); const company=norm(m.cia||(aircraft&&aircraft.cia)||'');
-  const dt=norm(m.date),etd=norm(m.etd),dep=norm(s.op21&&s.op21.depReal)||etd;
+  const dt=isoDate(m.date),etd=norm(m.etd),dep=norm(s.op21&&s.op21.depReal)||etd;
   const troca=norm(man.troca).replace(/x/i,' x ');
-  const yesNo=v=>v===true||v===1||v==='1'||/^(sim|yes|true)$/i.test(norm(v))?'Sim':'Não';
+  const yesNo=v=>v===true||v===1||v==='1'||/^(sim|yes|true)$/i.test(norm(v))?'Sim':v===false||v===0||v==='0'||/^(não|nao|no|false)$/i.test(norm(v))?'Não':'';
   const type=opts.tipoVoo||inferType(m);
-  const returnHotel=opts.destinoDesembarque==='hotel';
-  const disemb=returnHotel?'Retorno ao hotel. Informações completas no anexo.':'Desembarque. Informações completas no anexo.';
-  return {atendimento:norm(m.atend),dataVoo:dt&&etd?`${dt}T${etd}`:dt,tipoVoo:type,unidade:unit,aeronave:prefix,companhia:company,modelo:model,troca:troca||'0 x 0',malote:yesNo(man.ml&&man.ml.on),descMalote:norm(man.ml&&man.ml.tx)||'Não se aplica.',noShow:yesNo(man.ns&&man.ns.on),descNoShow:norm(man.ns&&man.ns.tx)||'Não se aplica.',material:yesNo(man.rt&&man.rt.on),descMaterial:norm(man.rt&&man.rt.tx)||'Não se aplica.',decolagem:dt&&dep?`${dt}T${dep}`:dep,pouso:dt&&norm(s.pouso)?`${dt}T${norm(s.pouso)}`:norm(s.pouso),preposto:pre,observacoes:norm(s.opPlanilhaObs||''),transferido:yesNo(s.tr),desembarque:disemb};
+  /* Cada ocorrência: a resposta dada no V-Drops vale mais que a do voo. Sem resposta fica vazio, nunca vira Não sozinho. */
+  const rs=opts.respostas||s.vd||{},dest=destino(s,rs,opts),obs=norm(s.opPlanilhaObs||''),naoSe='Não se aplica.',sn=(k,v)=>rs[k]||yesNo(v),lista=v=>String(v==null?'':v).split('\n').map(norm).filter(Boolean).join('; ');
+  const oc=(k,d,on,tx)=>{const r=sn(k,on);return {[k]:r,[d]:r==='Não'?naoSe:norm(rs[d]!=null?rs[d]:lista(tx))}};
+  const ns=man.ns||{},faltou=(Array.isArray(ns.sel)?ns.sel:[]).map(i=>s.ida&&s.ida[i]&&s.ida[i].n).filter(Boolean).concat(ns.tx||'').join('\n');
+  return {atendimento:norm(m.atend),dataVoo:dt&&etd?`${dt}T${etd}`:dt,tipoVoo:type,unidade:unit,aeronave:prefix,companhia:company,modelo:model,troca:troca||'0 x 0',...oc('malote','descMalote',man.ml&&man.ml.on,man.ml&&man.ml.tx),...oc('noShow','descNoShow',ns.on,faltou),...oc('material','descMaterial',man.rt&&man.rt.on,man.rt&&man.rt.tx),decolagem:dt&&dep?`${dt}T${dep}`:dep,pouso:dt&&norm(s.pouso)?`${dt}T${norm(s.pouso)}`:norm(s.pouso),preposto:pre,observacoes:norm(rs.observacoes!=null?rs.observacoes:dest==='desembarque'?obs:TEXTO[dest]+(obs?' '+obs:''))||naoSe,transferido:rs.transferido||transferidoDoVoo(s),desembarque:TEXTO[dest]||TEXTO.desembarque};
  }
- function validate(f){const required=['atendimento','dataVoo','tipoVoo','aeronave','companhia','modelo','preposto','decolagem','pouso'];return required.filter(k=>!norm(f[k])).map(k=>k)}
- function ensureButton(){if(!document.body||document.getElementById('v-drops-launch'))return;const b=document.createElement('button');b.id='v-drops-launch';b.type='button';b.textContent='V-Drops · SharePoint';b.setAttribute('aria-label','Abrir V-Drops para preparar o SharePoint');b.style.cssText='position:fixed;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:9998;background:#5426A8;color:#fff;border:0;border-radius:14px;padding:13px 16px;font:600 15px system-ui;box-shadow:0 5px 20px #211a2e55';b.addEventListener('click',()=>{diag('INFO','AÇÃO','Usuário abriu V-Drops pelo botão flutuante.');open()});document.body.appendChild(b)}
+ /* Nome de cada campo como a pessoa lê na tela (os nomes técnicos seguem iguais no envio). */
+ const ROTULO={atendimento:'Atendimento',dataVoo:'Data e hora do voo',tipoVoo:'Tipo do voo',unidade:'Unidade',aeronave:'Aeronave',companhia:'Companhia',modelo:'Modelo',troca:'Troca',malote:'Malote',descMalote:'Descrição do malote',noShow:'No-show',descNoShow:'Descrição do no-show',material:'Material',descMaterial:'Descrição do material',decolagem:'Decolagem',pouso:'Pouso',preposto:'Preposto',observacoes:'Observações',transferido:'Voo transferido',desembarque:'Texto do desembarque'};
+ function validate(f){const required=['atendimento','dataVoo','tipoVoo','aeronave','companhia','modelo','preposto','decolagem','pouso','malote','descMalote','noShow','descNoShow','material','descMaterial','transferido'];return required.filter(k=>!norm(f[k])&&!(DESCRICAO[k]&&!f[DESCRICAO[k]]))}
+ /* Campos que dá para responder ali mesmo, dentro do atendimento. */
+ const SIMNAO=['malote','noShow','material','transferido'],DESCRICAO={descMalote:'malote',descNoShow:'noShow',descMaterial:'material'},IMAGENS={};
+ const vooId=()=>String(root.vopsBridge&&root.vopsBridge.id?root.vopsBridge.id():'');
+ const CAMPO='max-width:100%;min-height:40px;margin:2px 0 0;padding:4px 8px;border:1px solid var(--bi);border-radius:10px;background:var(--cd);color:var(--tx);font:600 15px system-ui';
+ function typeSelect(v){return `<select id="vd-type" aria-label="Tipo do voo" style="width:auto;cursor:pointer;${CAMPO}">${TYPES.map(t=>`<option ${t===v?'selected':''}>${t}</option>`).join('')}</select>`}
+ function fieldHTML(k,v,f){
+  if(k==='tipoVoo')return typeSelect(v);
+  if(SIMNAO.includes(k))return `<select data-vd="${k}" aria-label="${ROTULO[k]}" style="width:auto;cursor:pointer;${CAMPO}${v?'':';border:2px solid var(--rd)'}">${v?'':'<option value="" selected>Escolha</option>'}${['Sim','Não'].map(t=>`<option ${t===v?'selected':''}>${t}</option>`).join('')}</select>`;
+  if(k==='observacoes'||(DESCRICAO[k]&&f[DESCRICAO[k]]==='Sim'))return `<input data-vd="${k}" aria-label="${ROTULO[k]}" value="${esc(v)}" autocomplete="off" style="width:100%;${CAMPO}${v?'':';border:2px solid var(--rd)'}">`;
+  return '<b>'+esc(showValue(v)||'—')+'</b>';
+ }
+ function gridHTML(f){return Object.entries(f).map(([k,v])=>`<div style="min-width:0;overflow-wrap:anywhere"><span style="color:var(--mu);font-size:14px">${esc(ROTULO[k]||k)}</span><br>${fieldHTML(k,v,f)}</div>`).join('')}
+ function bindFields(s,modal){
+  const rs=Object.assign({},s.vd||{}),grid=modal.querySelector('#vd-grid'),sel=modal.querySelector('#vd-dest');
+  /* As respostas ficam guardadas no voo, para não perguntar de novo. */
+  const guarda=()=>{try{if(root.vopsBridge&&root.vopsBridge.vdrops)root.vopsBridge.vdrops(rs)}catch(e){diag('WARN','V-DROPS','Não foi possível guardar as respostas no voo.',{error:e.message})}};
+  const aviso=()=>{const el=modal.querySelector('#vd-img'),d=sel.value,im=IMAGENS[vooId()],tem=!!im&&(!!im.anexada||im.exp>Date.now());el.textContent=d==='nao'?'Sem desembarque MODEC: a imagem não vai para o formulário.':d==='hotel'&&!tem?'Atenção: o texto diz que há um anexo, mas a imagem do retorno ao hotel ainda não foi enviada. Envie pela aba Desembarque ou cole abaixo.':'';el.style.color=d==='hotel'?'var(--rd)':'var(--mu)';el.style.display=el.textContent?'':'none';const cx=modal.querySelector('#vd-imgbox');cx.style.display=d==='nao'?'none':'';modal.querySelector('#vd-img-resumo').textContent=imagemResumo(im);modal.querySelector('#vd-img-ver').innerHTML=imagemHTML(im)};
+  const now=()=>getFields(s,{tipoVoo:modal.querySelector('#vd-type').value,respostas:rs});
+  const status=f=>{const missing=validate(f),st=modal.querySelector('#vd-status');st.style.color=missing.length?'var(--rd)':'var(--gr)';st.textContent=missing.length?'Falta preencher: '+missing.map(k=>ROTULO[k]||k).join(', '):'Tudo preenchido. Confira antes de enviar.'};
+  grid.addEventListener('input',e=>{const k=e.target.getAttribute('data-vd');if(k&&e.target.tagName==='INPUT'){rs[k]=e.target.value;status(now())}});
+  grid.addEventListener('change',e=>{const k=e.target.getAttribute('data-vd');if(e.target.tagName!=='SELECT'){if(k)guarda();return}if(k){rs[k]=e.target.value;if(k==='transferido'){delete rs.destino;sel.value=destino(s,rs);aviso()}guarda()}const f=now();grid.innerHTML=gridHTML(f);status(f);const again=grid.querySelector(k?`[data-vd="${k}"]`:'#vd-type');if(again)again.focus()});
+  sel.value=destino(s,rs);aviso();modal.vdAviso=aviso;
+  sel.addEventListener('change',()=>{rs.destino=sel.value;guarda();const f=now();grid.innerHTML=gridHTML(f);status(f);aviso()});
+  return now;
+ }
+ /* Imagem recebida: mostra a que está guardada no Assistant, não a que a pessoa acha que mandou. */
+ const hora=ts=>{const d=new Date(ts);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+ const vale=im=>!!im&&im.exp>Date.now();
+ function imagemResumo(im){return im&&im.anexada?'✓ anexada às '+hora(im.anexada):vale(im)?'✓ recebida às '+hora(im.em):im&&im.conferindo?'conferindo…':'nenhuma'}
+ function imagemHTML(im){
+  const ver=im&&im.url&&(im.anexada||vale(im)),foto=ver?`<button type="button" data-vd-zoom aria-label="Ampliar a imagem do desembarque" style="flex:0 1 190px;min-width:140px;padding:0;border:1px solid var(--bi);border-radius:10px;background:#F2F4F7;overflow:hidden;cursor:zoom-in;line-height:0"><img src="${im.url}" alt="Imagem recebida pelo V-Drops" style="display:block;width:100%;height:auto;max-height:260px;object-fit:contain"></button>`:'';
+  const tx=im&&im.anexada?`<b style="color:var(--gr)">✓ Anexada ao formulário às ${hora(im.anexada)}.</b><br>Confira lá e salve.`:vale(im)?`<b style="color:var(--gr)">✓ Esta é a imagem que o V-Drops recebeu.</b><br>Enviada às ${hora(im.em)}. Anexe no formulário até ${hora(im.exp)}.`:im&&im.conferindo?'Conferindo a imagem…':'Nenhuma imagem deste voo está guardada agora. Envie pela aba Desembarque ou cole aqui. Ela fica guardada por 15 minutos.';
+  return foto+`<div style="flex:1 1 130px;min-width:0;font-size:14px">${tx}${ver?'<br><span style="color:var(--mu)">Toque na imagem para ampliar.</span>':''}</div>`;
+ }
+ function ampliar(url){
+  const old=document.getElementById('v-drops-zoom');if(old)old.remove();
+  const o=document.createElement('div');o.id='v-drops-zoom';o.setAttribute('data-fora','');o.setAttribute('role','dialog');o.setAttribute('aria-label','Imagem do desembarque ampliada');o.style.cssText='position:fixed;inset:0;z-index:100001;background:#100b1dee;display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px;font:16px system-ui';
+  o.innerHTML='<div style="flex:none;display:flex;gap:10px"><button type="button" data-z="tam">Tamanho real</button><button type="button" data-z="fim">Fechar</button></div><div style="min-height:0;max-width:100%;overflow:auto;border-radius:10px;background:#F2F4F7;line-height:0"><img alt="Imagem do desembarque ampliada"></div>';
+  const img=o.querySelector('img'),tam=o.querySelector('[data-z="tam"]');let real=false;
+  const pinta=()=>{img.style.cssText=real?'display:block;max-width:none;cursor:zoom-out':'display:block;max-width:100%;max-height:calc(100vh - 90px);max-height:calc(100dvh - 90px);cursor:zoom-in';tam.textContent=real?'Caber na tela':'Tamanho real'};
+  img.src=url;img.onclick=tam.onclick=()=>{real=!real;pinta()};o.querySelector('[data-z="fim"]').onclick=()=>o.remove();pinta();document.body.appendChild(o);o.querySelector('[data-z="fim"]').focus();
+ }
+ const avisaAberto=()=>{const m=document.getElementById('v-drops-modal');if(m&&m.vdAviso)m.vdAviso()};
+ /* Pergunta ao Assistant qual imagem deste voo está guardada com ele. Sem resposta, vale o que esta tela já sabe. */
+ function conferirImagem(){
+  const id=vooId(),node=bridgeNode();if(!id||!assistantInfo())return Promise.resolve();
+  if(!IMAGENS[id])IMAGENS[id]={exp:0,conferindo:true};avisaAberto();
+  return new Promise(ok=>{let t=0;
+   const fim=()=>{ob.disconnect();clearTimeout(t);if(IMAGENS[id]&&IMAGENS[id].conferindo)delete IMAGENS[id];avisaAberto();ok()};
+   const ob=new MutationObserver(()=>{let r;try{r=JSON.parse(node.getAttribute('data-vops-response')||'{}')}catch(_){return}const d=r.detail||{};if(r.name!=='vops-assistant-image-current'||d.atendimentoId!==id)return;
+    const antes=IMAGENS[id]||{};
+    if(d.ok&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(String(d.dataUrl||'')))IMAGENS[id]={url:d.dataUrl,em:Number(d.createdAt)||Date.now(),exp:Number(d.expiresAt)||0};
+    else if(Number(d.attachedAt)>0)IMAGENS[id]={url:antes.url,em:antes.em,exp:0,anexada:Number(d.attachedAt)};
+    else delete IMAGENS[id];
+    fim()});
+   ob.observe(node,{attributes:true,attributeFilter:['data-vops-response']});t=setTimeout(fim,4000);
+   node.setAttribute('data-vops-request',JSON.stringify({id:'ver-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),name:'vops-assistant-get-image',detail:{atendimentoId:id}}));
+  });
+ }
  function close(){const x=document.getElementById('v-drops-modal');if(x)x.remove()}
- function open(){let s,f;try{s=snapshot();f=getFields(s,{tipoVoo:inferType(s.m),destinoDesembarque:'desembarque'});diag('INFO','V-DROPS','Tela de preparação aberta.',{version:'0.1.3',unit:norm(s.m.unit)})}catch(e){diag('WARN','V-DROPS',e.message);if(typeof root.toast==='function')root.toast(e.message);else console.warn('V-Drops:',e.message);return}
-  const missing=validate(f);const modal=document.createElement('div');modal.id='v-drops-modal';modal.style.cssText='position:fixed;inset:0;z-index:99999;background:#100b1dcc;display:flex;align-items:center;justify-content:center;padding:14px;font:16px system-ui;color:#211a2e';
-  modal.innerHTML=`<section style="background:#fff;border-radius:18px;width:min(680px,100%);max-height:92vh;overflow:auto;padding:20px"><header style="display:flex;justify-content:space-between;gap:12px;align-items:center"><div><small style="color:#7041c6;font-weight:700">V-OPS · INTEGRAÇÃO</small><h2 style="margin:3px 0 0">V-Drops</h2></div><button id="vd-close" type="button">Fechar</button></header><p>Revise os dados antes de transferir ao SharePoint. Nenhum formulário será salvo automaticamente.</p><label style="display:block;margin:12px 0">Tipo do voo<select id="vd-type" style="width:100%;padding:12px;font:inherit">${TYPES.map(t=>`<option ${t===f.tipoVoo?'selected':''}>${t}</option>`).join('')}</select></label><label style="display:block;margin:12px 0">Texto do campo Desembarque<select id="vd-dest" style="width:100%;padding:12px;font:inherit"><option value="desembarque">Desembarque</option><option value="hotel">Retorno ao hotel</option></select></label><div style="background:#f5f1fc;border-radius:12px;padding:12px"><b>Atendimento ${esc(f.atendimento||'—')} · ${esc(f.unidade||'unidade não identificada')}</b><div style="font-size:13px;margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:7px">${Object.entries(f).map(([k,v])=>`<div><b>${esc(k)}</b><br>${esc(v||'—')}</div>`).join('')}</div></div><p id="vd-status" role="status" style="color:${missing.length?'#a22':'#26734d'}">${missing.length?'Campos que precisam de revisão: '+missing.join(', '):'Campos principais disponíveis. Revise antes de enviar.'}</p><button id="vd-send" type="button" style="width:100%;background:#5426A8;color:white;border:0;border-radius:12px;padding:14px;font:600 16px system-ui">Transferir dados para o Assistant</button><button id="vd-paste-open" type="button" style="width:100%;margin-top:8px;background:#eee8f8;color:#39205f;border:1px solid #bba5df;border-radius:12px;padding:12px;font:600 15px system-ui">Colar imagem da área de transferência</button><p style="font-size:12px;color:#625b70">A imagem pode ser enviada diretamente pelo gerador ou colada aqui como alternativa. Se o atendimento for retorno ao hotel, o texto será ajustado, mas o mesmo relatório visual será anexado.</p></section>`;
-  document.body.appendChild(modal);modal.querySelector('#vd-close').onclick=close;modal.addEventListener('click',e=>{if(e.target===modal)close()});modal.querySelector('#vd-send').onclick=()=>send(s,modal);modal.querySelector('#vd-paste-open').onclick=()=>pasteImage();
+ function open(){let s,f;try{s=snapshot();f=getFields(s,{tipoVoo:inferType(s.m)});diag('INFO','V-DROPS','Tela de preparação aberta.',{version:'0.1.13',unit:norm(s.m.unit)})}catch(e){diag('WARN','V-DROPS',e.message);if(typeof root.toast==='function')root.toast(e.message);else console.warn('V-Drops:',e.message);return}
+  const missing=validate(f);const modal=document.createElement('div');modal.id='v-drops-modal';modal.style.cssText='position:fixed;inset:0;z-index:99999;background:#100b1dcc;display:flex;align-items:center;justify-content:center;padding:14px;font:16px/1.45 system-ui;color:var(--tx)';
+  modal.innerHTML=`<section style="background:var(--cd);border:1px solid var(--bd);border-radius:18px;width:min(680px,100%);max-height:92vh;overflow:auto;padding:20px"><header style="display:flex;justify-content:space-between;gap:12px;align-items:center"><div><small style="color:var(--lk);font-weight:700;font-size:14px">Formulário do Teams</small><h2 style="margin:3px 0 0">V-Drops</h2></div><button id="vd-close" type="button">Fechar</button></header><p>Confira os dados antes de enviar. Quem salva o formulário é você.</p><div id="vd-ast" role="status" style="font-size:14px"></div><label style="display:block;margin:12px 0">Texto do campo Desembarque<select id="vd-dest" style="width:100%;padding:12px;font:inherit"><option value="desembarque">Desembarque</option><option value="hotel">Voo transferido: retorno ao hotel</option><option value="nao">Não precisou de desembarque</option></select></label><p id="vd-img" role="status" style="margin:0 0 12px;font-size:14px"></p><details id="vd-imgbox" open style="margin:0 0 12px;background:var(--sf);border-radius:12px;padding:12px"><summary style="cursor:pointer"><b>Imagem do desembarque</b> <span id="vd-img-resumo" role="status" style="font-size:14px;color:var(--mu)"></span></summary><div id="vd-img-ver" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:10px"></div><button id="vd-paste-open" type="button" style="width:100%;margin-top:10px;background:var(--cd);color:var(--tx);border:1px solid var(--bi);border-radius:12px;padding:10px;font:600 15px system-ui">Colar imagem da área de transferência</button></details><div style="background:var(--sf);border-radius:12px;padding:12px"><b>Atendimento ${esc(f.atendimento||'—')} · ${esc(f.unidade||'unidade não identificada')}</b><div id="vd-grid" style="font-size:15px;margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:10px 14px">${gridHTML(f)}</div></div><p id="vd-status" role="status" style="color:${missing.length?'var(--rd)':'var(--gr)'}">${missing.length?'Falta preencher: '+missing.map(k=>ROTULO[k]||k).join(', '):'Tudo preenchido. Confira antes de enviar.'}</p><button id="vd-send" type="button" style="width:100%;background:#5426A8;color:white;border:0;border-radius:12px;padding:14px;font:600 16px system-ui">Transferir dados para o Assistant</button><p style="font-size:14px;color:var(--mu)">A imagem pode ser enviada diretamente pelo gerador ou colada aqui como alternativa. No retorno ao hotel o texto muda, mas a imagem é a mesma.</p></section>`;
+  document.body.appendChild(modal);assistantCard(modal.querySelector('#vd-ast'));modal.querySelector('#vd-close').onclick=close;modal.addEventListener('click',e=>{if(e.target===modal)close()});const now=bindFields(s,modal);modal.querySelector('#vd-send').onclick=()=>send(now(),modal);modal.querySelector('#vd-paste-open').onclick=()=>pasteImage();modal.querySelector('#vd-img-ver').addEventListener('click',e=>{const im=IMAGENS[vooId()];if(im&&im.url&&e.target.closest('[data-vd-zoom]'))ampliar(im.url)});conferirImagem();
  }
- async function send(s,modal){const type=modal.querySelector('#vd-type').value,dest=modal.querySelector('#vd-dest').value,fields=getFields(s,{tipoVoo:type,destinoDesembarque:dest}),missing=validate(fields);if(String(fields.unidade).toUpperCase()!=='MV23'){modal.querySelector('#vd-status').textContent='Nesta primeira etapa, a integração está liberada somente para MV23. Unidade detectada: '+(fields.unidade||'não identificada')+'.';return}if(missing.length){modal.querySelector('#vd-status').textContent='Revise os campos: '+missing.join(', ');return}
-  const payload={schema:'vops-assistant-live/1',mode:'LIVE',createdAt:Date.now(),expiresAt:Date.now()+15*60*1000,target:{company:'MODEC',unit:fields.unidade,listId:LIST_ID},fields,meta:{source:'V-OPS',sourceVersion:root.VOPS_VERSAO||'unknown',atendimentoId:String(root.vopsBridge.id()),disembarkKind:dest,attachmentExpected:true}};
-  try{const node=bridgeNode();const assistant=assertAssistantReady(node);diag('INFO','V-DROPS','Enviando pacote LIVE ao Assistant.',{manager:assistant.manager,version:assistant.version,unit:fields.unidade});const status=modal.querySelector('#vd-status'),button=modal.querySelector('#vd-send');button.disabled=true;button.textContent='Enviando…';let finished=false;const observer=new MutationObserver(()=>{let r;try{r=JSON.parse(node.getAttribute('data-vops-response')||'{}')}catch(e){return}if(!r.name||!r.name.startsWith('vops-assistant-live-saved'))return;finished=true;observer.disconnect();if(r.detail&&r.detail.ok){status.textContent='Pacote LIVE recebido pelo V-OPS Assistant. Abra o formulário Novo item da MV23 no SharePoint para continuar.';button.textContent='Pacote recebido';diag('SUCCESS','V-DROPS','Pacote LIVE confirmado pelo Assistant.',{version:assistant.version,unit:fields.unidade,fieldCount:Object.keys(fields).length});}else{const why=(r.detail&&r.detail.error)||'motivo não informado';status.textContent='O Assistant recusou o pacote: '+why+'. Verifique se o userscript está ativo.';diag('ERROR','V-DROPS','Assistant recusou o pacote LIVE.',{error:why});button.disabled=false;button.textContent='Tentar novamente';}});observer.observe(node,{attributes:true,attributeFilter:['data-vops-response']});node.setAttribute('data-vops-request',JSON.stringify({id:String(Date.now()),name:'vops-assistant-send-live',detail:payload}));setTimeout(()=>{if(!finished){observer.disconnect();status.textContent='Não recebi confirmação do Assistant. Confira se o userscript está ativo neste navegador e tente novamente.';button.disabled=false;button.textContent='Tentar novamente'}},10000);
+ async function send(fields,modal){const dest=modal.querySelector('#vd-dest').value,missing=validate(fields),unit=norm(fields.unidade).toUpperCase(),target=TARGETS[unit];if(!target){modal.querySelector('#vd-status').textContent='A integração MODEC ainda não tem destino configurado para '+(fields.unidade||'a unidade detectada')+'. Nenhum dado foi transferido.';return}if(missing.length){modal.querySelector('#vd-status').textContent='Falta preencher: '+missing.map(k=>ROTULO[k]||k).join(', ');return}
+  const payload={schema:'vops-assistant-live/1',mode:'LIVE',createdAt:Date.now(),expiresAt:Date.now()+15*60*1000,target:{company:'MODEC',unit,listId:target.listId},fields,meta:{source:'V-OPS',sourceVersion:root.VOPS_VERSAO||'unknown',atendimentoId:String(root.vopsBridge.id()),disembarkKind:dest,attachmentExpected:dest!=='nao'}};
+  try{const sendButton=modal.querySelector('#vd-send');sendButton.disabled=true;sendButton.textContent='Conferindo o Assistant…';const node=bridgeNode();const assistant=await assertAssistantReady(node);diag('INFO','V-DROPS','Enviando pacote LIVE ao Assistant.',{manager:assistant.manager,version:assistant.version,unit:fields.unidade});const status=modal.querySelector('#vd-status'),button=modal.querySelector('#vd-send');button.disabled=true;button.textContent='Enviando…';let finished=false;const observer=new MutationObserver(()=>{let r;try{r=JSON.parse(node.getAttribute('data-vops-response')||'{}')}catch(e){return}if(!r.name||!r.name.startsWith('vops-assistant-live-saved'))return;finished=true;observer.disconnect();if(r.detail&&r.detail.ok){status.textContent='Dados recebidos pelo V-OPS Assistant. Abra o formulário de '+unit+' pelo botão abaixo para continuar.';button.textContent='Dados enviados';showFormLink(modal,unit);diag('SUCCESS','V-DROPS','Pacote LIVE confirmado pelo Assistant.',{version:assistant.version,unit:fields.unidade,fieldCount:Object.keys(fields).length});}else{const why=(r.detail&&r.detail.error)||'motivo não informado';status.textContent='O Assistant recusou os dados: '+why+'. Verifique se o userscript está ativo.';diag('ERROR','V-DROPS','Assistant recusou o pacote LIVE.',{error:why});button.disabled=false;button.textContent='Tentar novamente';}});observer.observe(node,{attributes:true,attributeFilter:['data-vops-response']});node.setAttribute('data-vops-request',JSON.stringify({id:String(Date.now()),name:'vops-assistant-send-live',detail:payload}));setTimeout(()=>{if(!finished){observer.disconnect();status.textContent='Não recebi confirmação do Assistant. Confira se o userscript está ativo neste navegador e tente novamente.';button.disabled=false;button.textContent='Tentar novamente'}},10000);
   }catch(e){modal.querySelector('#vd-status').textContent='Falha na transferência: '+e.message;diag('ERROR','V-DROPS','Falha ao transferir dados ao Assistant.',{error:e.message});modal.querySelector('#vd-send').disabled=false;modal.querySelector('#vd-send').textContent='Tentar novamente'}}
+ function showFormLink(modal,unit){const url=formUrl(unit),old=modal.querySelector('#vd-form-link');if(old)old.remove();if(!url)return;const a=document.createElement('a');a.id='vd-form-link';a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Abrir formulário do Teams · '+unit;a.style.cssText='display:block;box-sizing:border-box;width:100%;margin-top:8px;background:#26734d;color:#fff;text-align:center;text-decoration:none;border-radius:12px;padding:14px;font:600 16px system-ui';modal.querySelector('#vd-send').insertAdjacentElement('afterend',a)}
+ /* Assistant: mostra só o próximo passo (instalar o Tampermonkey, instalar, atualizar) ou confirma que está na última versão. Confere a versão publicada toda vez. */
+ const SCRIPT_URL='https://frostyvex.github.io/v-ops/assistant/vops-assistant.user.js';
+ function assistantInfo(){if(root.VOPS_BETA_LOCAL===true)return null;try{const o=JSON.parse(document.getElementById(BRIDGE).getAttribute('data-vops-userscript-ready')||'null');return o&&o.version?o:null}catch(_){return null}}
+ function newer(a,b){const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0}return false}
+ function extensionLink(ua){ua=String(ua||'');if(/iPhone|iPad|iPod/i.test(ua))return ['Userscripts','https://apps.apple.com/br/app/userscripts/id1463298887'];if(/Firefox\//i.test(ua))return ['Tampermonkey','https://addons.mozilla.org/pt-BR/firefox/addon/tampermonkey/'];if(/Edg\//i.test(ua))return ['Tampermonkey','https://microsoftedge.microsoft.com/addons/detail/iikmkjmpaadaobahmlepeloendndfphd'];if(/OPR\//i.test(ua))return ['Tampermonkey','https://addons.opera.com/en/extensions/details/tampermonkey/'];return ['Tampermonkey','https://chromewebstore.google.com/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo']}
+ async function publishedVersion(){const c=new AbortController(),t=setTimeout(()=>c.abort(),6000);try{const r=await fetch('assistant/vops-assistant.user.js',{cache:'no-cache',signal:c.signal});return r.ok?((await r.text()).match(/@version\s+([\d.]+)/)||[])[1]||'':''}catch(_){return ''}finally{clearTimeout(t)}}
+ async function assistantCard(el){
+  if(root.VOPS_BETA_LOCAL===true){el.innerHTML='<b>No Beta, o envio ao formulário do Teams fica desligado.</b> Dá para conferir os campos, mas nada é transferido.';return}
+  el.textContent='Conferindo a versão do Assistant…';
+  const pub=await publishedVersion(),info=assistantInfo();
+  if(!el.isConnected)return;
+  const old=info&&pub&&newer(pub,info.version),btn=(href,label,main)=>`<a data-ast="${main?'script':'ext'}" href="${href}" target="_blank" rel="noopener noreferrer" style="display:block;box-sizing:border-box;margin-top:8px;padding:13px;border-radius:12px;text-align:center;text-decoration:none;font:600 15px system-ui;${main?'background:#5426A8;color:#fff':'background:var(--sf);color:var(--tx);border:1px solid var(--bi)'}">${label}</a>`;
+  if(info&&!old){el.innerHTML=pub?`<span style="color:var(--gr);font-weight:600">✓ Assistant ${esc(info.version)} ativo, na última versão.</span>`:`Assistant ${esc(info.version)} ativo. Sem internet, não consegui conferir se é a última versão.`;return}
+  const ext=extensionLink(navigator.userAgent);
+  el.innerHTML=old?`<b>Tem Assistant novo: ${esc(pub)}</b> (o seu é ${esc(info.version)}). Atualize para poder transferir os dados: clique abaixo e confirme em Atualizar.`+btn(SCRIPT_URL,'Atualizar Assistant',true)
+   :`<b>O Assistant não está ativo neste navegador.</b><br>Primeira vez? Faça os dois passos. Já tem o ${ext[0]}? Vá direto ao 2.`+btn(ext[1],'1. Instalar o '+ext[0],false)+btn(SCRIPT_URL,'2. Instalar o Assistant',true)+(ext[0]==='Tampermonkey'?`<small style="display:block;margin-top:8px;font-size:14px">Instalou e ainda aparece este aviso? No Chrome ou Edge, clique com o botão direito no ícone do Tampermonkey, abra Gerenciar extensão e ligue Permitir scripts do usuário.</small>`:'');
+  el.querySelector('[data-ast="script"]').addEventListener('click',()=>{if(el.querySelector('[data-ast-reload]'))return;const b=document.createElement('button');b.type='button';b.setAttribute('data-ast-reload','');b.textContent='Já confirmei · recarregar o V-Ops';b.style.cssText='display:block;width:100%;margin-top:8px;padding:13px;border:0;border-radius:12px;background:#26734d;color:#fff;font:600 15px system-ui';b.onclick=()=>location.reload();el.appendChild(b)});
+ }
  function bridgeNode(){
   let node=document.getElementById(BRIDGE);
   if(!node){node=document.createElement('div');node.id=BRIDGE;node.hidden=true;node.setAttribute('aria-hidden','true');(document.documentElement||document.body).appendChild(node)}
   return node;
  }
- function assertAssistantReady(node){
+ async function assertAssistantReady(node){
+  if(root.VOPS_BETA_LOCAL===true)throw Error('No Beta, o envio ao formulário do Teams fica desligado.');
   const raw=node.getAttribute('data-vops-userscript-ready');
-  if(!raw)throw Error('V-OPS Assistant não está ativo nesta página. Instale o Assistant Beta 0.3.3 e habilite-o também no endereço do V-OPS.');
+ if(!raw)throw Error('V-OPS Assistant não está ativo nesta página. Instale ou atualize o V-OPS Assistant para a versão 0.3.6 ou superior e habilite-o também no endereço do V-OPS.');
   let info={};try{info=JSON.parse(raw)}catch(_){}
   const version=String(info.version||'0');
-  const nums=version.split('.').map(x=>parseInt(x,10)||0),need=[0,3,3];
-  for(let i=0;i<3;i++){if((nums[i]||0)>need[i])break;if((nums[i]||0)<need[i])throw Error('V-OPS Assistant '+version+' detectado. Atualize o userscript para 0.3.3 ou superior e recarregue o V-OPS.')}
+  const nums=version.split('.').map(x=>parseInt(x,10)||0),need=[0,3,6];
+  for(let i=0;i<3;i++){if((nums[i]||0)>need[i])break;if((nums[i]||0)<need[i])throw Error('V-OPS Assistant '+version+' detectado. Atualize o userscript para 0.3.6 ou superior e recarregue o V-OPS.')}
+  const pub=await publishedVersion();
+  if(pub&&newer(pub,version))throw Error('O seu Assistant é o '+version+' e já existe o '+pub+'. Abra o V-Drops, clique em Atualizar Assistant, confirme no Tampermonkey e recarregue o V-Ops.');
   return info;
  }
  function blobToDataUrl(blob){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result||''));r.onerror=()=>reject(Error('Não foi possível preparar a imagem.'));r.readAsDataURL(blob)})}
@@ -64,15 +177,19 @@
   diag('INFO','IMAGEM','Preparando imagem para transferência ao Assistant.',{fileName:String(fileName||'relatorio-desembarque.png')});
   const png=await normalizePng(blob);
   if(png.size>8*1024*1024)throw Error('A imagem excede 8 MB. Reduza o tamanho ou use Salvar imagem (PNG) como alternativa.');
-  const dataUrl=await blobToDataUrl(png),node=bridgeNode();assertAssistantReady(node);
+  const dataUrl=await blobToDataUrl(png),node=bridgeNode();await assertAssistantReady(node);
   const snap=(()=>{try{return snapshot()}catch(_){return null}})();
-  const payload={schema:'vops-assistant-image/1',mode:'IMAGE',createdAt:Date.now(),expiresAt:Date.now()+15*60*1000,fileName:String(fileName||'relatorio-desembarque.png'),dataUrl,meta:Object.assign({source:'V-OPS',atendimentoId:String(root.vopsBridge&&root.vopsBridge.id?root.vopsBridge.id():''),unit:String(snap&&snap.m&&snap.m.unit||'')},meta||{})};
+  const atendimentoId=String(root.vopsBridge&&root.vopsBridge.id?root.vopsBridge.id():'');
+  const unit=String(snap&&snap.m&&snap.m.unit||'').trim();
+  if(!atendimentoId||!unit)throw Error('Não foi possível confirmar o atendimento e a unidade da imagem. Abra o atendimento correto e tente novamente.');
+  const imageMeta=Object.assign({},meta||{},{source:'V-OPS',atendimentoId,unit});
+  const payload={schema:'vops-assistant-image/1',mode:'IMAGE',createdAt:Date.now(),expiresAt:Date.now()+15*60*1000,fileName:String(fileName||'relatorio-desembarque.png'),dataUrl,meta:imageMeta};
   return await new Promise((resolve,reject)=>{
    let done=false;
    const observer=new MutationObserver(()=>{let response;try{response=JSON.parse(node.getAttribute('data-vops-response')||'{}')}catch(_){return}
     if(response.name!=='vops-assistant-image-saved')return;
     done=true;observer.disconnect();clearTimeout(timer);
-    if(response.detail&&response.detail.ok){diag('SUCCESS','IMAGEM','Imagem recebida pelo Assistant.',{fileName:payload.fileName,sizeKB:Math.round(png.size/1024),source:(meta&&meta.source)||'gerador'});resolve(response.detail)}else{const why=response.detail&&response.detail.error||'O Assistant recusou a imagem.';diag('ERROR','IMAGEM','Assistant recusou a imagem.',{error:why});reject(Error(why))}
+    if(response.detail&&response.detail.ok){IMAGENS[atendimentoId]={url:dataUrl,em:payload.createdAt,exp:payload.expiresAt};avisaAberto();diag('SUCCESS','IMAGEM','Imagem recebida pelo Assistant.',{fileName:payload.fileName,sizeKB:Math.round(png.size/1024),source:(meta&&meta.source)||'gerador'});resolve(response.detail)}else{const why=response.detail&&response.detail.error||'O Assistant recusou a imagem.';diag('ERROR','IMAGEM','Assistant recusou a imagem.',{error:why});reject(Error(why))}
    });
    observer.observe(node,{attributes:true,attributeFilter:['data-vops-response']});
    const requestId='img-'+Date.now()+'-'+Math.random().toString(36).slice(2,8);
@@ -92,24 +209,22 @@
  }
  function pasteImage(){
   const existing=document.getElementById('v-drops-paste-modal');if(existing)existing.remove();
-  const modal=document.createElement('div');modal.id='v-drops-paste-modal';modal.style.cssText='position:fixed;inset:0;z-index:100000;background:#100b1dcc;display:flex;align-items:center;justify-content:center;padding:14px;font:16px system-ui;color:#211a2e';
-  modal.innerHTML=`<section style="background:#fff;border-radius:18px;width:min(520px,100%);max-height:90vh;overflow:auto;padding:20px"><header style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h3 style="margin:0">Colar imagem no V-Drops</h3><button type="button" id="vd-paste-close">Fechar</button></header><p>Use a imagem que você copiou para o Teams. Ela será enviada ao Assistant sem ser salva na galeria.</p><button type="button" id="vd-paste-read" style="width:100%;padding:13px;border:0;border-radius:11px;background:#5426A8;color:white;font:600 15px system-ui">Ler imagem da área de transferência</button><div id="vd-paste-zone" tabindex="0" contenteditable="true" role="textbox" aria-label="Área para colar imagem" style="margin-top:12px;min-height:110px;border:2px dashed #A78BFA;border-radius:12px;padding:18px;text-align:center;background:#F7F3FC;outline:none">Ou toque/clique aqui e cole a imagem<br><small>Computador: Ctrl+V · Celular: toque e escolha Colar, se disponível</small></div><p id="vd-paste-status" role="status" style="font-size:13px;color:#514064">Nenhuma imagem recebida ainda.</p></section>`;
+  const modal=document.createElement('div');modal.id='v-drops-paste-modal';modal.style.cssText='position:fixed;inset:0;z-index:100000;background:#100b1dcc;display:flex;align-items:center;justify-content:center;padding:14px;font:16px system-ui;color:var(--tx)';
+  modal.innerHTML=`<section style="background:var(--cd);border:1px solid var(--bd);border-radius:18px;width:min(520px,100%);max-height:90vh;overflow:auto;padding:20px"><header style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h3 style="margin:0">Colar imagem no V-Drops</h3><button type="button" id="vd-paste-close">Fechar</button></header><p>Use a imagem que você copiou para o Teams. Ela será enviada ao Assistant sem ser salva na galeria.</p><button type="button" id="vd-paste-read" style="width:100%;padding:13px;border:0;border-radius:11px;background:#5426A8;color:white;font:600 15px system-ui">Ler imagem da área de transferência</button><div id="vd-paste-zone" tabindex="0" contenteditable="true" role="textbox" aria-label="Área para colar imagem" style="margin-top:12px;min-height:110px;border:2px dashed #A78BFA;border-radius:12px;padding:18px;text-align:center;background:var(--sf);outline:none">Ou toque/clique aqui e cole a imagem<br><small>Computador: Ctrl+V · Celular: toque e escolha Colar, se disponível</small></div><p id="vd-paste-status" role="status" style="font-size:15px;color:var(--mu)">Nenhuma imagem recebida ainda.</p></section>`;
   document.body.appendChild(modal);
   const status=modal.querySelector('#vd-paste-status'),zone=modal.querySelector('#vd-paste-zone'),read=modal.querySelector('#vd-paste-read');
   modal.querySelector('#vd-paste-close').onclick=()=>modal.remove();modal.addEventListener('click',e=>{if(e.target===modal)modal.remove()});
   async function accept(blob){
    read.disabled=true;status.textContent='Preparando e transferindo imagem…';diag('INFO','CLIPBOARD','Imagem colada na área de transferência do V-Drops.',{sizeKB:Math.round((blob&&blob.size||0)/1024)});
-   try{const png=await normalizePng(blob);const result=await sendImage(png,'relatorio-desembarque.png',{source:'clipboard'});status.textContent='Imagem recebida pelo Assistant. Agora abra o SharePoint MV23 e use “Anexar imagem recebida do V-Drops”.';status.style.color='#176b4a';read.textContent='Imagem transferida ✓';}
-   catch(error){status.textContent=error.message||String(error);status.style.color='#a22';diag('ERROR','CLIPBOARD','Falha ao colar/transferir imagem.',{error:error.message||String(error)});read.disabled=false;}
+   try{const png=await normalizePng(blob);const result=await sendImage(png,'relatorio-desembarque.png',{source:'clipboard'});status.textContent='Imagem recebida pelo Assistant. Abra o formulário do Teams da unidade deste atendimento e use “Anexar imagem recebida do V-Drops”.';status.style.color='var(--gr)';read.textContent='Imagem transferida ✓';const im=IMAGENS[vooId()];if(im&&im.url){zone.contentEditable='false';zone.removeAttribute('role');zone.setAttribute('aria-label','Imagem recebida');zone.style.padding='8px';zone.innerHTML=`<img src="${im.url}" alt="Imagem recebida pelo V-Drops" style="display:block;max-width:100%;max-height:45vh;margin:0 auto;border-radius:8px;cursor:zoom-in">`;zone.querySelector('img').onclick=()=>ampliar(im.url)}}
+   catch(error){status.textContent=error.message||String(error);status.style.color='var(--rd)';diag('ERROR','CLIPBOARD','Falha ao colar/transferir imagem.',{error:error.message||String(error)});read.disabled=false;}
   }
-  read.onclick=async()=>{read.disabled=true;try{const blob=await clipboardReadImage();await accept(blob)}catch(error){status.textContent=error.message||String(error);status.style.color='#a22';read.disabled=false;}};
+  read.onclick=async()=>{read.disabled=true;try{const blob=await clipboardReadImage();await accept(blob)}catch(error){status.textContent=error.message||String(error);status.style.color='var(--rd)';read.disabled=false;}};
   zone.addEventListener('paste',event=>{const items=Array.from(event.clipboardData&&event.clipboardData.items||[]);const item=items.find(x=>x.kind==='file'&&/^image\//i.test(x.type));if(!item){status.textContent='Não encontrei uma imagem colada. Copie novamente a imagem PNG.';return}event.preventDefault();const file=item.getAsFile();if(file)accept(file)});
   zone.focus();
  }
- function ensureButton(){if(!document.body||document.getElementById('v-drops-launch'))return;const b=document.createElement('button');b.id='v-drops-launch';b.type='button';b.textContent='V-Drops · SharePoint';b.setAttribute('aria-label','Abrir V-Drops para preparar o SharePoint');b.style.cssText='position:fixed;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:9998;background:#5426A8;color:#fff;border:0;border-radius:14px;padding:13px 16px;font:600 15px system-ui;box-shadow:0 5px 20px #211a2e55';b.addEventListener('click',()=>{diag('INFO','AÇÃO','Usuário abriu V-Drops pelo botão flutuante.');open()});document.body.appendChild(b)}
- function init(){if(!document.body){document.addEventListener('DOMContentLoaded',init,{once:true});return}try{ensureButton();const mo=new MutationObserver(()=>ensureButton());mo.observe(document.body,{childList:true,subtree:true})}catch(e){console.error('V-Drops init:',e)}}
  // Public API is exposed before UI initialization so other modules can call it safely.
- root.VDrops={version:'0.1.3',open:open,snapshot:snapshot,getFields:getFields,inferType:inferType,sendImage:sendImage,pasteImage:pasteImage,readClipboardImage:clipboardReadImage};
- diag('SUCCESS','V-DROPS','Módulo V-Drops carregado.',{version:'0.1.3'});
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+ root.VDrops={version:'0.1.13',open:open,snapshot:snapshot,getFields:getFields,inferType:inferType,sendImage:sendImage,pasteImage:pasteImage,readClipboardImage:clipboardReadImage,targets:TARGETS,formUrl:formUrl,assistantCard:assistantCard};
+ diag('SUCCESS','V-DROPS','Módulo V-Drops carregado.',{version:'0.1.13',modecTargets:Object.keys(TARGETS).length});
 })(window);
+
